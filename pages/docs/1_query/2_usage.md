@@ -153,6 +153,21 @@ with editable queries and Turtle data, so learners can experiment without any se
 The material is developed in the open on [GitHub](https://github.com/sib-swiss/sparql-training).
 
 <div class="usage-clear"></div>
+<img src="/img/usage-showcase/dokieli.png" alt="dokieli logo" class="usage-logo" />
+
+## dokieli
+
+_Open Source_
+
+[dokieli](https://dokie.li/) ([GitHub](https://github.com/dokieli/dokieli)) is a client-side editor for decentralised article publishing, annotations, and social interactions,
+built on [Solid](https://solidproject.org/) and other open Web standards.
+Its workspace lets users search across their own documents and annotations.
+When the user's storage does not advertise a SPARQL endpoint, dokieli uses
+[`@comunica/query-sparql-rdfjs`](https://www.npmjs.com/package/@comunica/query-sparql-rdfjs)
+to run these SPARQL search queries directly in the browser,
+over the index documents registered in the user's Solid type indexes.
+
+<div class="usage-clear"></div>
 <img src="/img/usage-showcase/ldflex.png" alt="LDflex logo" class="usage-logo" />
 
 ## LDflex
