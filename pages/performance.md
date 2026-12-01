@@ -36,6 +36,7 @@ These results can be inspected in [more close detail](https://github.com/comunic
 Despite Comunica focusing on query execution over decentralized Knowledge Graphs,
 it's still possible to use Comunica to query over a single centralized Knowledge Graph,
 such as an RDF file that it loads into memory.
+
 To see how it compares to other engines in that setting,
 we run three benchmarks at several dataset sizes:
 the [WatDiv benchmark](https://dsg.uwaterloo.ca/watdiv/),
@@ -43,6 +44,8 @@ the [Berlin SPARQL benchmark (BSBM)](http://wbsg.informatik.uni-mannheim.de/bize
 and the Interactive workload of the [LDBC Social Network Benchmark (SNB)](https://ldbcouncil.org/benchmarks/snb/).
 
 The interactive table and chart below indicate how Comunica compares to other engines.
+When looking at these results, keep in mind that Comunica in the first place focuses on decentralized data,
+so these results merely aim to put Comunica's baseline performance in perspective.
 
 <centralized-performance>
 </centralized-performance>
