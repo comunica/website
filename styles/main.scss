@@ -1533,3 +1533,28 @@ ul.perf-legend {
 .perf-footnote {
     font-size: 0.85rem;
 }
+
+// Federated performance results (components/FederatedPerformance.js), on top of the rules above
+table.perf-grouped {
+    thead th.perf-group {
+        text-align: center;
+        padding-bottom: 0;
+    }
+    .perf-sub {
+        color: #52514e;
+    }
+}
+
+.perf-plot {
+    .perf-crosshair {
+        stroke: #b4b2a9;
+        stroke-width: 1;
+    }
+    .perf-band {
+        fill: transparent;
+        outline: none;
+    }
+    .perf-band:focus {
+        fill: rgba(0, 0, 0, 0.03);
+    }
+}

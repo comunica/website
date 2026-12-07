@@ -31,6 +31,58 @@ _Fluctuations in the graph are mainly caused by confounding variables in the Git
 
 These results can be inspected in [more close detail](https://github.com/comunica/comunica-performance-results) together with execution times per query separately.
 
+## Federated performance
+
+Comunica in the first place aims to query over decentralized Knowledge Graphs,
+such as a federation of SPARQL endpoints that each hold a part of the data.
+To see how it performs in that setting,
+we run the [LargeRDFBench benchmark](https://github.com/dice-group/LargeRDFBench) over its 9 datasets, each in its own SPARQL endpoint,
+and compare Comunica to the [federation engine of RDF4J](https://rdf4j.org/documentation/programming/federation/) (FedX).
+
+Comunica is included in four configurations,
+which differ in how they select the sources of each triple pattern and estimate its cardinality:
+
+- **COUNT**: the default configuration, which sends COUNT queries to the sources.
+- **ASK**: without COUNT queries, which only checks with ASK queries which sources have results, and orders joins with heuristics.
+- **COUNT + VoID** and **ASK + VoID**: the same, over [VoID descriptions](https://www.w3.org/TR/void/) of the sources,
+  which give the cardinality of most patterns without sending queries to the sources.
+
+<federated-performance>
+</federated-performance>
+
+### Network delay
+
+In the results above, the engines and the sources run on the same machine, so that a request takes less than a millisecond.
+On the Web, sources are elsewhere, and each request takes at least one round trip more.
+That is why we also run all engines with a delay of 20, 50 and 100 ms per round trip to the sources,
+which is about the delay to a source in the same region, on the same continent, and across an ocean.
+The fewer requests an engine has to wait for one after the other, the less it slows down.
+
+<federated-performance view="delays">
+</federated-performance>
+
+### Oxigraph or QLever sources
+
+SPARQL endpoints differ in how fast they answer the many small queries of a federation engine.
+That is why we also run all engines over [QLever](https://github.com/ad-freiburg/qlever/) endpoints instead of [Oxigraph](https://github.com/oxigraph/oxigraph) endpoints.
+
+<federated-performance view="sources">
+</federated-performance>
+
+### Setup
+
+- The [LargeRDFBench](https://github.com/dice-group/LargeRDFBench) datasets, and its 23 queries S1 to S14 and C1 to C9.
+- Each source is an Oxigraph endpoint in read-only mode, or a QLever endpoint without its result cache.
+- FedX runs with its default configuration, behind a minimal SPARQL endpoint.
+- Before each query, all engines clear their caches, so that no query benefits from an earlier one.
+- The VoID descriptions are generated with SPARQL aggregate queries over each source, with the same statistics as the descriptions of Comunica's own SPARQL endpoint with `--emitVoid`.
+- The delays are added with [Toxiproxy](https://github.com/Shopify/toxiproxy): half of the round trip in each direction, with a jitter of 10%.
+
+Each engine and each source runs in its own Docker container, limited to one CPU core.
+Each query is executed three times after one warm-up round, and times out after 300 seconds.
+<!-- TODO: the machine and the date of the full run -->
+These experiments are [fully reproducible](https://github.com/comunica/experiments-federated/tree/master/experiments/largerdfbench).
+
 ## Centralized performance
 
 Despite Comunica focusing on query execution over decentralized Knowledge Graphs,

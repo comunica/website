@@ -11,6 +11,11 @@ const CentralizedPerformance = dynamic(() => import('./CentralizedPerformance'),
     ssr: false,
     loading: () => <p className="perf-status">Loading the results…</p>,
 });
+// Likewise for <federated-performance>, of which the view attribute picks what it shows.
+const FederatedPerformance = dynamic(() => import('./FederatedPerformance'), {
+    ssr: false,
+    loading: () => <p className="perf-status">Loading the results…</p>,
+});
 
 export default function Markdown({body}) {
     return (
@@ -28,6 +33,7 @@ export default function Markdown({body}) {
                 h5: Heading,
                 h6: Heading,
                 'centralized-performance': CentralizedPerformance,
+                'federated-performance': FederatedPerformance,
             }}
         />
     );
