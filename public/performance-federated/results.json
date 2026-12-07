@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-07T14:24:22.617Z",
+  "generatedAt": "2026-12-07T15:42:31.477Z",
   "experiment": "LargeRDFBench",
   "reference": "comunica",
   "dataset": {
@@ -19,7 +19,10 @@
     "queryTimeout": 300,
     "replication": 3,
     "warmupRounds": 1,
-    "aggregate": "median"
+    "aggregate": "median",
+    "metricNotes": {
+      "bytes": "It comes from a separate run with one execution per query after one warm-up round, without delay and with 100 ms, as it varies little between executions."
+    }
   },
   "runs": [
     {
@@ -40,7 +43,9 @@
               "first": 260,
               "requests": 356,
               "results": 1000,
-              "expected": 1000
+              "expected": 1000,
+              "bytesSent": 531021,
+              "bytesReceived": 2076690
             },
             "C2": {
               "time": 632,
@@ -51,7 +56,9 @@
               "first": 631,
               "requests": 407,
               "results": 4,
-              "expected": 4
+              "expected": 4,
+              "bytesSent": 440895,
+              "bytesReceived": 780090
             },
             "C3": {
               "time": 3389,
@@ -62,7 +69,9 @@
               "first": 2487,
               "requests": 108,
               "results": 9,
-              "expected": 9
+              "expected": 9,
+              "bytesSent": 57544,
+              "bytesReceived": 64802398
             },
             "C4": {
               "time": 788,
@@ -73,7 +82,9 @@
               "first": 673,
               "requests": 140,
               "results": 50,
-              "expected": 50
+              "expected": 50,
+              "bytesSent": 64828,
+              "bytesReceived": 38354848
             },
             "C5": {
               "time": 936,
@@ -84,7 +95,9 @@
               "first": 304,
               "requests": 199,
               "results": 500,
-              "expected": 500
+              "expected": 500,
+              "bytesSent": 273616,
+              "bytesReceived": 6511729
             },
             "C6": {
               "time": 3138,
@@ -95,7 +108,9 @@
               "first": 3137,
               "requests": 746,
               "results": 148,
-              "expected": 148
+              "expected": 148,
+              "bytesSent": 1326982,
+              "bytesReceived": 36364356
             },
             "C7": {
               "time": 199,
@@ -106,7 +121,9 @@
               "first": 194,
               "requests": 124,
               "results": 134,
-              "expected": 134
+              "expected": 134,
+              "bytesSent": 74331,
+              "bytesReceived": 150282
             },
             "C8": {
               "time": 577,
@@ -117,7 +134,9 @@
               "first": 214,
               "requests": 232,
               "results": 3073,
-              "expected": 3073
+              "expected": 3073,
+              "bytesSent": 295668,
+              "bytesReceived": 503168
             },
             "C9": {
               "time": 662,
@@ -128,7 +147,9 @@
               "first": 660,
               "requests": 314,
               "results": 100,
-              "expected": 100
+              "expected": 100,
+              "bytesSent": 537652,
+              "bytesReceived": 4682627
             },
             "S1": {
               "time": 112,
@@ -139,7 +160,9 @@
               "first": 100,
               "requests": 47,
               "results": 90,
-              "expected": 90
+              "expected": 90,
+              "bytesSent": 22441,
+              "bytesReceived": 113001
             },
             "S2": {
               "time": 62,
@@ -150,7 +173,9 @@
               "first": 61,
               "requests": 38,
               "results": 1,
-              "expected": 1
+              "expected": 1,
+              "bytesSent": 19049,
+              "bytesReceived": 94632
             },
             "S3": {
               "time": 88,
@@ -161,7 +186,9 @@
               "first": 88,
               "requests": 64,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 32330,
+              "bytesReceived": 101798
             },
             "S4": {
               "time": 84,
@@ -172,7 +199,9 @@
               "first": 84,
               "requests": 72,
               "results": 1,
-              "expected": 1
+              "expected": 1,
+              "bytesSent": 40972,
+              "bytesReceived": 104750
             },
             "S5": {
               "time": 57,
@@ -183,7 +212,9 @@
               "first": 57,
               "requests": 55,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 27562,
+              "bytesReceived": 99259
             },
             "S6": {
               "time": 94,
@@ -194,7 +225,9 @@
               "first": 93,
               "requests": 54,
               "results": 11,
-              "expected": 11
+              "expected": 11,
+              "bytesSent": 32245,
+              "bytesReceived": 104678
             },
             "S7": {
               "time": 92,
@@ -205,7 +238,9 @@
               "first": 92,
               "requests": 58,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 30691,
+              "bytesReceived": 100499
             },
             "S8": {
               "time": 61,
@@ -216,7 +251,9 @@
               "first": 37,
               "requests": 28,
               "results": 1159,
-              "expected": 1159
+              "expected": 1159,
+              "bytesSent": 13966,
+              "bytesReceived": 264620
             },
             "S9": {
               "time": 87,
@@ -227,7 +264,9 @@
               "first": 76,
               "requests": 47,
               "results": 333,
-              "expected": 333
+              "expected": 333,
+              "bytesSent": 28276,
+              "bytesReceived": 163781
             },
             "S10": {
               "time": 572,
@@ -238,7 +277,9 @@
               "first": 80,
               "requests": 233,
               "results": 9054,
-              "expected": 9054
+              "expected": 9054,
+              "bytesSent": 380523,
+              "bytesReceived": 3939687
             },
             "S11": {
               "time": 52,
@@ -249,7 +290,9 @@
               "first": 52,
               "requests": 74,
               "results": 3,
-              "expected": 3
+              "expected": 3,
+              "bytesSent": 37294,
+              "bytesReceived": 105994
             },
             "S12": {
               "time": 535,
@@ -260,7 +303,9 @@
               "first": 112,
               "requests": 436,
               "results": 393,
-              "expected": 393
+              "expected": 393,
+              "bytesSent": 520781,
+              "bytesReceived": 919450
             },
             "S13": {
               "time": 82,
@@ -271,7 +316,9 @@
               "first": 80,
               "requests": 74,
               "results": 28,
-              "expected": 28
+              "expected": 28,
+              "bytesSent": 55054,
+              "bytesReceived": 136997
             },
             "S14": {
               "time": 577,
@@ -282,7 +329,9 @@
               "first": 126,
               "requests": 309,
               "results": 1620,
-              "expected": 1620
+              "expected": 1620,
+              "bytesSent": 514471,
+              "bytesReceived": 1126706
             }
           }
         },
@@ -299,7 +348,9 @@
               "first": 197,
               "requests": 294,
               "results": 1000,
-              "expected": 1000
+              "expected": 1000,
+              "bytesSent": 501672,
+              "bytesReceived": 2059516
             },
             "C2": {
               "time": 656,
@@ -310,7 +361,9 @@
               "first": 656,
               "requests": 336,
               "results": 4,
-              "expected": 4
+              "expected": 4,
+              "bytesSent": 416611,
+              "bytesReceived": 766914
             },
             "C3": {
               "time": 2237,
@@ -321,7 +374,9 @@
               "first": 2236,
               "requests": 1195,
               "results": 9,
-              "expected": 9
+              "expected": 9,
+              "bytesSent": 2203984,
+              "bytesReceived": 1665026
             },
             "C4": {
               "time": 363,
@@ -332,7 +387,9 @@
               "first": 207,
               "requests": 269,
               "results": 50,
-              "expected": 50
+              "expected": 50,
+              "bytesSent": 453743,
+              "bytesReceived": 6978493
             },
             "C5": {
               "time": 1712,
@@ -343,7 +400,9 @@
               "first": 217,
               "requests": 1035,
               "results": 500,
-              "expected": 500
+              "expected": 500,
+              "bytesSent": 2350081,
+              "bytesReceived": 6665226
             },
             "C6": {
               "time": 7007,
@@ -354,7 +413,9 @@
               "first": 7006,
               "requests": 7369,
               "results": 148,
-              "expected": 148
+              "expected": 148,
+              "bytesSent": 14945616,
+              "bytesReceived": 9986915
             },
             "C7": {
               "time": 139,
@@ -365,7 +426,9 @@
               "first": 134,
               "requests": 52,
               "results": 134,
-              "expected": 134
+              "expected": 134,
+              "bytesSent": 51654,
+              "bytesReceived": 138656
             },
             "C8": {
               "time": 350,
@@ -376,7 +439,9 @@
               "first": 84,
               "requests": 142,
               "results": 3073,
-              "expected": 3073
+              "expected": 3073,
+              "bytesSent": 267429,
+              "bytesReceived": 505796
             },
             "C9": {
               "time": 743,
@@ -387,7 +452,9 @@
               "first": 739,
               "requests": 241,
               "results": 100,
-              "expected": 100
+              "expected": 100,
+              "bytesSent": 513434,
+              "bytesReceived": 4670580
             },
             "S1": {
               "time": 55,
@@ -398,7 +465,9 @@
               "first": 45,
               "requests": 29,
               "results": 90,
-              "expected": 90
+              "expected": 90,
+              "bytesSent": 17257,
+              "bytesReceived": 111204
             },
             "S2": {
               "time": 37,
@@ -409,7 +478,9 @@
               "first": 37,
               "requests": 20,
               "results": 1,
-              "expected": 1
+              "expected": 1,
+              "bytesSent": 13307,
+              "bytesReceived": 91521
             },
             "S3": {
               "time": 36,
@@ -420,7 +491,9 @@
               "first": 36,
               "requests": 28,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 20810,
+              "bytesReceived": 95634
             },
             "S4": {
               "time": 48,
@@ -431,7 +504,9 @@
               "first": 47,
               "requests": 36,
               "results": 1,
-              "expected": 1
+              "expected": 1,
+              "bytesSent": 29281,
+              "bytesReceived": 98373
             },
             "S5": {
               "time": 50,
@@ -442,7 +517,9 @@
               "first": 50,
               "requests": 28,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 19012,
+              "bytesReceived": 94604
             },
             "S6": {
               "time": 37,
@@ -453,7 +530,9 @@
               "first": 37,
               "requests": 27,
               "results": 11,
-              "expected": 11
+              "expected": 11,
+              "bytesSent": 23776,
+              "bytesReceived": 100031
             },
             "S7": {
               "time": 43,
@@ -464,7 +543,9 @@
               "first": 41,
               "requests": 31,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 22168,
+              "bytesReceived": 95657
             },
             "S8": {
               "time": 46,
@@ -475,7 +556,9 @@
               "first": 21,
               "requests": 19,
               "results": 1159,
-              "expected": 1159
+              "expected": 1159,
+              "bytesSent": 11239,
+              "bytesReceived": 263248
             },
             "S9": {
               "time": 30,
@@ -486,7 +569,9 @@
               "first": 23,
               "requests": 29,
               "results": 333,
-              "expected": 333
+              "expected": 333,
+              "bytesSent": 23065,
+              "bytesReceived": 161803
             },
             "S10": {
               "time": 553,
@@ -497,7 +582,9 @@
               "first": 61,
               "requests": 197,
               "results": 9054,
-              "expected": 9054
+              "expected": 9054,
+              "bytesSent": 368913,
+              "bytesReceived": 3933328
             },
             "S11": {
               "time": 32,
@@ -508,7 +595,9 @@
               "first": 32,
               "requests": 20,
               "results": 3,
-              "expected": 3
+              "expected": 3,
+              "bytesSent": 19780,
+              "bytesReceived": 96659
             },
             "S12": {
               "time": 639,
@@ -519,7 +608,9 @@
               "first": 100,
               "requests": 391,
               "results": 393,
-              "expected": 393
+              "expected": 393,
+              "bytesSent": 506543,
+              "bytesReceived": 911491
             },
             "S13": {
               "time": 80,
@@ -530,7 +621,9 @@
               "first": 76,
               "requests": 38,
               "results": 28,
-              "expected": 28
+              "expected": 28,
+              "bytesSent": 43480,
+              "bytesReceived": 130720
             },
             "S14": {
               "time": 575,
@@ -541,7 +634,9 @@
               "first": 76,
               "requests": 274,
               "results": 1620,
-              "expected": 1620
+              "expected": 1620,
+              "bytesSent": 504905,
+              "bytesReceived": 1121419
             }
           }
         },
@@ -558,7 +653,10 @@
               "first": 272,
               "requests": 281,
               "results": 1000,
-              "expected": 1000
+              "expected": 1000,
+              "bytesSent": 486433,
+              "bytesReceived": 2461997,
+              "voidBytes": 508384
             },
             "C2": {
               "time": 765,
@@ -569,7 +667,10 @@
               "first": 764,
               "requests": 327,
               "results": 4,
-              "expected": 4
+              "expected": 4,
+              "bytesSent": 402409,
+              "bytesReceived": 1174893,
+              "voidBytes": 508384
             },
             "C3": {
               "time": 3643,
@@ -580,7 +681,10 @@
               "first": 2740,
               "requests": 38,
               "results": 9,
-              "expected": 9
+              "expected": 9,
+              "bytesSent": 24639,
+              "bytesReceived": 65199650,
+              "voidBytes": 508384
             },
             "C4": {
               "time": 690,
@@ -591,7 +695,10 @@
               "first": 577,
               "requests": 32,
               "results": 50,
-              "expected": 50
+              "expected": 50,
+              "bytesSent": 16048,
+              "bytesReceived": 48490462,
+              "voidBytes": 508384
             },
             "C5": {
               "time": 739,
@@ -602,7 +709,10 @@
               "first": 228,
               "requests": 127,
               "results": 500,
-              "expected": 500
+              "expected": 500,
+              "bytesSent": 241036,
+              "bytesReceived": 6908699,
+              "voidBytes": 508384
             },
             "C6": {
               "time": 2977,
@@ -613,7 +723,10 @@
               "first": 2972,
               "requests": 665,
               "results": 148,
-              "expected": 148
+              "expected": 148,
+              "bytesSent": 1290091,
+              "bytesReceived": 36758829,
+              "voidBytes": 508384
             },
             "C7": {
               "time": 209,
@@ -624,7 +737,10 @@
               "first": 205,
               "requests": 44,
               "results": 134,
-              "expected": 134
+              "expected": 134,
+              "bytesSent": 36623,
+              "bytesReceived": 545166,
+              "voidBytes": 508384
             },
             "C8": {
               "time": 506,
@@ -635,7 +751,10 @@
               "first": 170,
               "requests": 134,
               "results": 3073,
-              "expected": 3073
+              "expected": 3073,
+              "bytesSent": 248027,
+              "bytesReceived": 898839,
+              "voidBytes": 508384
             },
             "C9": {
               "time": 762,
@@ -646,7 +765,10 @@
               "first": 760,
               "requests": 190,
               "results": 100,
-              "expected": 100
+              "expected": 100,
+              "bytesSent": 365539,
+              "bytesReceived": 5312852,
+              "voidBytes": 508384
             },
             "S1": {
               "time": 130,
@@ -657,7 +779,10 @@
               "first": 125,
               "requests": 29,
               "results": 90,
-              "expected": 90
+              "expected": 90,
+              "bytesSent": 16104,
+              "bytesReceived": 527022,
+              "voidBytes": 508384
             },
             "S2": {
               "time": 82,
@@ -668,7 +793,10 @@
               "first": 81,
               "requests": 19,
               "results": 1,
-              "expected": 1
+              "expected": 1,
+              "bytesSent": 9831,
+              "bytesReceived": 505485,
+              "voidBytes": 508384
             },
             "S3": {
               "time": 106,
@@ -679,7 +807,10 @@
               "first": 106,
               "requests": 20,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 11494,
+              "bytesReceived": 506604,
+              "voidBytes": 508384
             },
             "S4": {
               "time": 147,
@@ -690,7 +821,10 @@
               "first": 146,
               "requests": 29,
               "results": 1,
-              "expected": 1
+              "expected": 1,
+              "bytesSent": 20921,
+              "bytesReceived": 509488,
+              "voidBytes": 508384
             },
             "S5": {
               "time": 89,
@@ -701,7 +835,10 @@
               "first": 89,
               "requests": 20,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 11307,
+              "bytesReceived": 506440,
+              "voidBytes": 508384
             },
             "S6": {
               "time": 111,
@@ -712,7 +849,10 @@
               "first": 110,
               "requests": 20,
               "results": 11,
-              "expected": 11
+              "expected": 11,
+              "bytesSent": 16161,
+              "bytesReceived": 513023,
+              "voidBytes": 508384
             },
             "S7": {
               "time": 94,
@@ -723,7 +863,10 @@
               "first": 93,
               "requests": 24,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 14658,
+              "bytesReceived": 507752,
+              "voidBytes": 508384
             },
             "S8": {
               "time": 77,
@@ -734,7 +877,10 @@
               "first": 59,
               "requests": 10,
               "results": 1159,
-              "expected": 1159
+              "expected": 1159,
+              "bytesSent": 5425,
+              "bytesReceived": 676800,
+              "voidBytes": 508384
             },
             "S9": {
               "time": 85,
@@ -745,7 +891,10 @@
               "first": 69,
               "requests": 29,
               "results": 333,
-              "expected": 333
+              "expected": 333,
+              "bytesSent": 21915,
+              "bytesReceived": 577741,
+              "voidBytes": 508384
             },
             "S10": {
               "time": 864,
@@ -756,7 +905,10 @@
               "first": 143,
               "requests": 188,
               "results": 9054,
-              "expected": 9054
+              "expected": 9054,
+              "bytesSent": 358743,
+              "bytesReceived": 4344221,
+              "voidBytes": 508384
             },
             "S11": {
               "time": 70,
@@ -767,7 +919,10 @@
               "first": 70,
               "requests": 12,
               "results": 3,
-              "expected": 3
+              "expected": 3,
+              "bytesSent": 7165,
+              "bytesReceived": 505710,
+              "voidBytes": 508384
             },
             "S12": {
               "time": 687,
@@ -778,7 +933,10 @@
               "first": 152,
               "requests": 382,
               "results": 393,
-              "expected": 393
+              "expected": 393,
+              "bytesSent": 494987,
+              "bytesReceived": 1321430,
+              "voidBytes": 508384
             },
             "S13": {
               "time": 113,
@@ -789,7 +947,10 @@
               "first": 111,
               "requests": 30,
               "results": 28,
-              "expected": 28
+              "expected": 28,
+              "bytesSent": 33271,
+              "bytesReceived": 541687,
+              "voidBytes": 508384
             },
             "S14": {
               "time": 590,
@@ -800,7 +961,10 @@
               "first": 111,
               "requests": 265,
               "results": 1620,
-              "expected": 1620
+              "expected": 1620,
+              "bytesSent": 491813,
+              "bytesReceived": 1526145,
+              "voidBytes": 508384
             }
           }
         },
@@ -817,7 +981,10 @@
               "first": 177,
               "requests": 292,
               "results": 1000,
-              "expected": 1000
+              "expected": 1000,
+              "bytesSent": 508143,
+              "bytesReceived": 2482322,
+              "voidBytes": 508384
             },
             "C2": {
               "time": 758,
@@ -828,7 +995,10 @@
               "first": 758,
               "requests": 336,
               "results": 4,
-              "expected": 4
+              "expected": 4,
+              "bytesSent": 416566,
+              "bytesReceived": 1183886,
+              "voidBytes": 508384
             },
             "C3": {
               "time": 3373,
@@ -839,7 +1009,10 @@
               "first": 2147,
               "requests": 45,
               "results": 9,
-              "expected": 9
+              "expected": 9,
+              "bytesSent": 37294,
+              "bytesReceived": 65208363,
+              "voidBytes": 508384
             },
             "C4": {
               "time": 735,
@@ -850,7 +1023,10 @@
               "first": 594,
               "requests": 41,
               "results": 50,
-              "expected": 50
+              "expected": 50,
+              "bytesSent": 33436,
+              "bytesReceived": 41031990,
+              "voidBytes": 508384
             },
             "C5": {
               "time": 733,
@@ -861,7 +1037,10 @@
               "first": 241,
               "requests": 136,
               "results": 500,
-              "expected": 500
+              "expected": 500,
+              "bytesSent": 253528,
+              "bytesReceived": 6917688,
+              "voidBytes": 508384
             },
             "C6": {
               "time": 3246,
@@ -872,7 +1051,10 @@
               "first": 3245,
               "requests": 674,
               "results": 148,
-              "expected": 148
+              "expected": 148,
+              "bytesSent": 1303789,
+              "bytesReceived": 36768741,
+              "voidBytes": 508384
             },
             "C7": {
               "time": 126,
@@ -883,7 +1065,10 @@
               "first": 121,
               "requests": 52,
               "results": 134,
-              "expected": 134
+              "expected": 134,
+              "bytesSent": 51609,
+              "bytesReceived": 555645,
+              "voidBytes": 508384
             },
             "C8": {
               "time": 409,
@@ -894,7 +1079,10 @@
               "first": 131,
               "requests": 142,
               "results": 3073,
-              "expected": 3073
+              "expected": 3073,
+              "bytesSent": 267641,
+              "bytesReceived": 920273,
+              "voidBytes": 508384
             },
             "C9": {
               "time": 483,
@@ -905,7 +1093,10 @@
               "first": 481,
               "requests": 198,
               "results": 100,
-              "expected": 100
+              "expected": 100,
+              "bytesSent": 382402,
+              "bytesReceived": 5322642,
+              "voidBytes": 508384
             },
             "S1": {
               "time": 81,
@@ -916,7 +1107,10 @@
               "first": 74,
               "requests": 29,
               "results": 90,
-              "expected": 90
+              "expected": 90,
+              "bytesSent": 17212,
+              "bytesReceived": 528193,
+              "voidBytes": 508384
             },
             "S2": {
               "time": 57,
@@ -927,7 +1121,10 @@
               "first": 57,
               "requests": 20,
               "results": 1,
-              "expected": 1
+              "expected": 1,
+              "bytesSent": 13262,
+              "bytesReceived": 508510,
+              "voidBytes": 508384
             },
             "S3": {
               "time": 127,
@@ -938,7 +1135,10 @@
               "first": 127,
               "requests": 28,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 20765,
+              "bytesReceived": 512683,
+              "voidBytes": 508384
             },
             "S4": {
               "time": 91,
@@ -949,7 +1149,10 @@
               "first": 90,
               "requests": 36,
               "results": 1,
-              "expected": 1
+              "expected": 1,
+              "bytesSent": 29236,
+              "bytesReceived": 515422,
+              "voidBytes": 508384
             },
             "S5": {
               "time": 87,
@@ -960,7 +1163,10 @@
               "first": 86,
               "requests": 28,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 18967,
+              "bytesReceived": 511593,
+              "voidBytes": 508384
             },
             "S6": {
               "time": 70,
@@ -971,7 +1177,10 @@
               "first": 70,
               "requests": 27,
               "results": 11,
-              "expected": 11
+              "expected": 11,
+              "bytesSent": 23731,
+              "bytesReceived": 518040,
+              "voidBytes": 508384
             },
             "S7": {
               "time": 89,
@@ -982,7 +1191,10 @@
               "first": 89,
               "requests": 31,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 22123,
+              "bytesReceived": 512766,
+              "voidBytes": 508384
             },
             "S8": {
               "time": 72,
@@ -993,7 +1205,10 @@
               "first": 51,
               "requests": 19,
               "results": 1159,
-              "expected": 1159
+              "expected": 1159,
+              "bytesSent": 11194,
+              "bytesReceived": 680237,
+              "voidBytes": 508384
             },
             "S9": {
               "time": 63,
@@ -1004,7 +1219,10 @@
               "first": 56,
               "requests": 29,
               "results": 333,
-              "expected": 333
+              "expected": 333,
+              "bytesSent": 23020,
+              "bytesReceived": 578912,
+              "voidBytes": 508384
             },
             "S10": {
               "time": 681,
@@ -1015,7 +1233,10 @@
               "first": 95,
               "requests": 197,
               "results": 9054,
-              "expected": 9054
+              "expected": 9054,
+              "bytesSent": 368868,
+              "bytesReceived": 4350444,
+              "voidBytes": 508384
             },
             "S11": {
               "time": 89,
@@ -1026,7 +1247,10 @@
               "first": 89,
               "requests": 20,
               "results": 3,
-              "expected": 3
+              "expected": 3,
+              "bytesSent": 19735,
+              "bytesReceived": 513648,
+              "voidBytes": 508384
             },
             "S12": {
               "time": 710,
@@ -1037,7 +1261,10 @@
               "first": 132,
               "requests": 391,
               "results": 393,
-              "expected": 393
+              "expected": 393,
+              "bytesSent": 506498,
+              "bytesReceived": 1328575,
+              "voidBytes": 508384
             },
             "S13": {
               "time": 77,
@@ -1048,7 +1275,10 @@
               "first": 75,
               "requests": 38,
               "results": 28,
-              "expected": 28
+              "expected": 28,
+              "bytesSent": 43435,
+              "bytesReceived": 547771,
+              "voidBytes": 508384
             },
             "S14": {
               "time": 745,
@@ -1059,7 +1289,10 @@
               "first": 129,
               "requests": 273,
               "results": 1620,
-              "expected": 1620
+              "expected": 1620,
+              "bytesSent": 502366,
+              "bytesReceived": 1536042,
+              "voidBytes": 508384
             }
           }
         },
@@ -1076,7 +1309,9 @@
               "first": 765,
               "requests": 1457,
               "results": 1000,
-              "expected": 1000
+              "expected": 1000,
+              "bytesSent": 2354530,
+              "bytesReceived": 3236312
             },
             "C2": {
               "time": 299,
@@ -1087,7 +1322,9 @@
               "first": 291,
               "requests": 327,
               "results": 4,
-              "expected": 4
+              "expected": 4,
+              "bytesSent": 947726,
+              "bytesReceived": 789879
             },
             "C3": {
               "time": 1104,
@@ -1098,7 +1335,9 @@
               "first": 1104,
               "requests": 1892,
               "results": 9,
-              "expected": 9
+              "expected": 9,
+              "bytesSent": 4414331,
+              "bytesReceived": 2848884
             },
             "C4": {
               "time": 3506,
@@ -1109,7 +1348,9 @@
               "first": 2481,
               "requests": 6348,
               "results": 50,
-              "expected": 50
+              "expected": 50,
+              "bytesSent": 58188627,
+              "bytesReceived": 51505777
             },
             "C5": {
               "time": 16317,
@@ -1120,7 +1361,9 @@
               "first": 6324,
               "requests": 26610,
               "results": 500,
-              "expected": 500
+              "expected": 500,
+              "bytesSent": 71843507,
+              "bytesReceived": 166928766
             },
             "C6": {
               "time": 2024,
@@ -1131,7 +1374,9 @@
               "first": 2021,
               "requests": 7380,
               "results": 148,
-              "expected": 148
+              "expected": 148,
+              "bytesSent": 18633923,
+              "bytesReceived": 11317864
             },
             "C7": {
               "time": 259,
@@ -1142,7 +1387,9 @@
               "first": 25,
               "requests": 533,
               "results": 134,
-              "expected": 134
+              "expected": 134,
+              "bytesSent": 296520,
+              "bytesReceived": 176554
             },
             "C8": {
               "time": 423,
@@ -1153,7 +1400,9 @@
               "first": 58,
               "requests": 838,
               "results": 3073,
-              "expected": 3073
+              "expected": 3073,
+              "bytesSent": 1228792,
+              "bytesReceived": 1912810
             },
             "C9": {
               "time": 3627,
@@ -1164,7 +1413,9 @@
               "first": 3622,
               "requests": 9659,
               "results": 100,
-              "expected": 100
+              "expected": 100,
+              "bytesSent": 12186307,
+              "bytesReceived": 8560475
             },
             "S1": {
               "time": 10,
@@ -1175,7 +1426,9 @@
               "first": 9,
               "requests": 20,
               "results": 90,
-              "expected": 90
+              "expected": 90,
+              "bytesSent": 11244,
+              "bytesReceived": 23685
             },
             "S2": {
               "time": 8,
@@ -1186,7 +1439,9 @@
               "first": 7,
               "requests": 11,
               "results": 1,
-              "expected": 1
+              "expected": 1,
+              "bytesSent": 7935,
+              "bytesReceived": 5139
             },
             "S3": {
               "time": 8,
@@ -1197,7 +1452,9 @@
               "first": 8,
               "requests": 19,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 15842,
+              "bytesReceived": 9638
             },
             "S4": {
               "time": 9,
@@ -1208,7 +1465,9 @@
               "first": 9,
               "requests": 27,
               "results": 1,
-              "expected": 1
+              "expected": 1,
+              "bytesSent": 25174,
+              "bytesReceived": 12115
             },
             "S5": {
               "time": 8,
@@ -1219,7 +1478,9 @@
               "first": 7,
               "requests": 19,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 14035,
+              "bytesReceived": 8512
             },
             "S6": {
               "time": 7,
@@ -1230,7 +1491,9 @@
               "first": 7,
               "requests": 18,
               "results": 11,
-              "expected": 11
+              "expected": 11,
+              "bytesSent": 20368,
+              "bytesReceived": 12925
             },
             "S7": {
               "time": 8,
@@ -1241,7 +1504,9 @@
               "first": 8,
               "requests": 22,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 21016,
+              "bytesReceived": 11394
             },
             "S8": {
               "time": 16,
@@ -1252,7 +1517,9 @@
               "first": 6,
               "requests": 19,
               "results": 1159,
-              "expected": 1159
+              "expected": 1159,
+              "bytesSent": 7429,
+              "bytesReceived": 175804
             },
             "S9": {
               "time": 11,
@@ -1263,7 +1530,9 @@
               "first": 8,
               "requests": 20,
               "results": 333,
-              "expected": 333
+              "expected": 333,
+              "bytesSent": 19707,
+              "bytesReceived": 76212
             },
             "S10": {
               "time": 317,
@@ -1274,7 +1543,9 @@
               "first": 35,
               "requests": 605,
               "results": 9054,
-              "expected": 9054
+              "expected": 9054,
+              "bytesSent": 730453,
+              "bytesReceived": 3102948
             },
             "S11": {
               "time": 4,
@@ -1285,7 +1556,9 @@
               "first": 4,
               "requests": 12,
               "results": 3,
-              "expected": 3
+              "expected": 3,
+              "bytesSent": 14905,
+              "bytesReceived": 10438
             },
             "S12": {
               "time": 182,
@@ -1296,7 +1569,9 @@
               "first": 114,
               "requests": 382,
               "results": 393,
-              "expected": 393
+              "expected": 393,
+              "bytesSent": 1073883,
+              "bytesReceived": 953299
             },
             "S13": {
               "time": 10306,
@@ -1307,7 +1582,9 @@
               "first": 10295,
               "requests": 30540,
               "results": 28,
-              "expected": 28
+              "expected": 28,
+              "bytesSent": 97187115,
+              "bytesReceived": 48053448
             },
             "S14": {
               "time": 202,
@@ -1318,7 +1595,9 @@
               "first": 64,
               "requests": 271,
               "results": 1620,
-              "expected": 1620
+              "expected": 1620,
+              "bytesSent": 645505,
+              "bytesReceived": 1287785
             }
           }
         }
@@ -3947,7 +4226,9 @@
               "first": 838,
               "requests": 760,
               "results": 1000,
-              "expected": 1000
+              "expected": 1000,
+              "bytesSent": 1218497,
+              "bytesReceived": 2625568
             },
             "C2": {
               "time": 1349,
@@ -3958,7 +4239,9 @@
               "first": 1349,
               "requests": 407,
               "results": 4,
-              "expected": 4
+              "expected": 4,
+              "bytesSent": 440895,
+              "bytesReceived": 780058
             },
             "C3": {
               "time": 4742,
@@ -3969,7 +4252,9 @@
               "first": 3301,
               "requests": 108,
               "results": 9,
-              "expected": 9
+              "expected": 9,
+              "bytesSent": 57544,
+              "bytesReceived": 64802398
             },
             "C4": {
               "time": 1079,
@@ -3980,7 +4265,9 @@
               "first": 952,
               "requests": 140,
               "results": 50,
-              "expected": 50
+              "expected": 50,
+              "bytesSent": 64828,
+              "bytesReceived": 38784450
             },
             "C5": {
               "time": 1079,
@@ -3991,7 +4278,9 @@
               "first": 704,
               "requests": 199,
               "results": 500,
-              "expected": 500
+              "expected": 500,
+              "bytesSent": 273616,
+              "bytesReceived": 6511726
             },
             "C6": {
               "time": 4282,
@@ -4002,7 +4291,9 @@
               "first": 4281,
               "requests": 746,
               "results": 148,
-              "expected": 148
+              "expected": 148,
+              "bytesSent": 1326982,
+              "bytesReceived": 36364356
             },
             "C7": {
               "time": 913,
@@ -4013,7 +4304,9 @@
               "first": 906,
               "requests": 124,
               "results": 134,
-              "expected": 134
+              "expected": 134,
+              "bytesSent": 75054,
+              "bytesReceived": 151222
             },
             "C8": {
               "time": 1146,
@@ -4024,7 +4317,9 @@
               "first": 921,
               "requests": 238,
               "results": 3073,
-              "expected": 3073
+              "expected": 3073,
+              "bytesSent": 293940,
+              "bytesReceived": 531236
             },
             "C9": {
               "time": 1863,
@@ -4035,7 +4330,9 @@
               "first": 1861,
               "requests": 312,
               "results": 100,
-              "expected": 100
+              "expected": 100,
+              "bytesSent": 533629,
+              "bytesReceived": 4674631
             },
             "S1": {
               "time": 561,
@@ -4046,7 +4343,9 @@
               "first": 455,
               "requests": 47,
               "results": 90,
-              "expected": 90
+              "expected": 90,
+              "bytesSent": 22441,
+              "bytesReceived": 113061
             },
             "S2": {
               "time": 438,
@@ -4057,7 +4356,9 @@
               "first": 438,
               "requests": 38,
               "results": 1,
-              "expected": 1
+              "expected": 1,
+              "bytesSent": 19049,
+              "bytesReceived": 94632
             },
             "S3": {
               "time": 594,
@@ -4068,7 +4369,9 @@
               "first": 594,
               "requests": 64,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 32330,
+              "bytesReceived": 101978
             },
             "S4": {
               "time": 695,
@@ -4079,7 +4382,9 @@
               "first": 694,
               "requests": 72,
               "results": 1,
-              "expected": 1
+              "expected": 1,
+              "bytesSent": 40972,
+              "bytesReceived": 104750
             },
             "S5": {
               "time": 563,
@@ -4090,7 +4395,9 @@
               "first": 563,
               "requests": 55,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 27562,
+              "bytesReceived": 99319
             },
             "S6": {
               "time": 697,
@@ -4101,7 +4408,9 @@
               "first": 692,
               "requests": 54,
               "results": 11,
-              "expected": 11
+              "expected": 11,
+              "bytesSent": 32245,
+              "bytesReceived": 104738
             },
             "S7": {
               "time": 693,
@@ -4112,7 +4421,9 @@
               "first": 693,
               "requests": 58,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 30691,
+              "bytesReceived": 100499
             },
             "S8": {
               "time": 353,
@@ -4123,7 +4434,9 @@
               "first": 336,
               "requests": 28,
               "results": 1159,
-              "expected": 1159
+              "expected": 1159,
+              "bytesSent": 13966,
+              "bytesReceived": 264740
             },
             "S9": {
               "time": 564,
@@ -4134,7 +4447,9 @@
               "first": 447,
               "requests": 47,
               "results": 333,
-              "expected": 333
+              "expected": 333,
+              "bytesSent": 28276,
+              "bytesReceived": 163721
             },
             "S10": {
               "time": 1052,
@@ -4145,7 +4460,9 @@
               "first": 606,
               "requests": 233,
               "results": 9054,
-              "expected": 9054
+              "expected": 9054,
+              "bytesSent": 380523,
+              "bytesReceived": 3939747
             },
             "S11": {
               "time": 464,
@@ -4156,7 +4473,9 @@
               "first": 463,
               "requests": 74,
               "results": 3,
-              "expected": 3
+              "expected": 3,
+              "bytesSent": 37294,
+              "bytesReceived": 106054
             },
             "S12": {
               "time": 973,
@@ -4167,7 +4486,9 @@
               "first": 768,
               "requests": 436,
               "results": 393,
-              "expected": 393
+              "expected": 393,
+              "bytesSent": 520781,
+              "bytesReceived": 919395
             },
             "S13": {
               "time": 696,
@@ -4178,7 +4499,9 @@
               "first": 686,
               "requests": 74,
               "results": 28,
-              "expected": 28
+              "expected": 28,
+              "bytesSent": 55054,
+              "bytesReceived": 136818
             },
             "S14": {
               "time": 2410,
@@ -4189,7 +4512,9 @@
               "first": 740,
               "requests": 314,
               "results": 1620,
-              "expected": 1620
+              "expected": 1620,
+              "bytesSent": 529603,
+              "bytesReceived": 1154946
             }
           }
         },
@@ -4206,7 +4531,9 @@
               "first": 745,
               "requests": 697,
               "results": 1000,
-              "expected": 1000
+              "expected": 1000,
+              "bytesSent": 1202396,
+              "bytesReceived": 2621288
             },
             "C2": {
               "time": 1135,
@@ -4217,7 +4544,9 @@
               "first": 1135,
               "requests": 336,
               "results": 4,
-              "expected": 4
+              "expected": 4,
+              "bytesSent": 416611,
+              "bytesReceived": 766903
             },
             "C3": {
               "time": 2359,
@@ -4228,7 +4557,9 @@
               "first": 2358,
               "requests": 1199,
               "results": 9,
-              "expected": 9
+              "expected": 9,
+              "bytesSent": 2186565,
+              "bytesReceived": 1658197
             },
             "C4": {
               "time": 1473,
@@ -4239,7 +4570,9 @@
               "first": 1212,
               "requests": 814,
               "results": 50,
-              "expected": 50
+              "expected": 50,
+              "bytesSent": 1229073,
+              "bytesReceived": 7424263
             },
             "C5": {
               "time": 9778,
@@ -4250,7 +4583,9 @@
               "first": 4285,
               "requests": 1035,
               "results": 500,
-              "expected": 500
+              "expected": 500,
+              "bytesSent": 2350081,
+              "bytesReceived": 6707271
             },
             "C6": {
               "time": 8627,
@@ -4261,7 +4596,9 @@
               "first": 8625,
               "requests": 7364,
               "results": 148,
-              "expected": 148
+              "expected": 148,
+              "bytesSent": 14937767,
+              "bytesReceived": 9986212
             },
             "C7": {
               "time": 799,
@@ -4272,7 +4609,9 @@
               "first": 782,
               "requests": 52,
               "results": 134,
-              "expected": 134
+              "expected": 134,
+              "bytesSent": 51654,
+              "bytesReceived": 138656
             },
             "C8": {
               "time": 994,
@@ -4283,7 +4622,9 @@
               "first": 784,
               "requests": 148,
               "results": 3073,
-              "expected": 3073
+              "expected": 3073,
+              "bytesSent": 278944,
+              "bytesReceived": 524932
             },
             "C9": {
               "time": 1819,
@@ -4294,7 +4635,9 @@
               "first": 1816,
               "requests": 238,
               "results": 100,
-              "expected": 100
+              "expected": 100,
+              "bytesSent": 515271,
+              "bytesReceived": 4665794
             },
             "S1": {
               "time": 437,
@@ -4305,7 +4648,9 @@
               "first": 329,
               "requests": 29,
               "results": 90,
-              "expected": 90
+              "expected": 90,
+              "bytesSent": 17257,
+              "bytesReceived": 111204
             },
             "S2": {
               "time": 429,
@@ -4316,7 +4661,9 @@
               "first": 428,
               "requests": 20,
               "results": 1,
-              "expected": 1
+              "expected": 1,
+              "bytesSent": 13307,
+              "bytesReceived": 91401
             },
             "S3": {
               "time": 563,
@@ -4327,7 +4674,9 @@
               "first": 563,
               "requests": 28,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 20810,
+              "bytesReceived": 95634
             },
             "S4": {
               "time": 672,
@@ -4338,7 +4687,9 @@
               "first": 672,
               "requests": 36,
               "results": 1,
-              "expected": 1
+              "expected": 1,
+              "bytesSent": 29281,
+              "bytesReceived": 98433
             },
             "S5": {
               "time": 561,
@@ -4349,7 +4700,9 @@
               "first": 561,
               "requests": 28,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 19012,
+              "bytesReceived": 94484
             },
             "S6": {
               "time": 659,
@@ -4360,7 +4713,9 @@
               "first": 651,
               "requests": 27,
               "results": 11,
-              "expected": 11
+              "expected": 11,
+              "bytesSent": 23776,
+              "bytesReceived": 99911
             },
             "S7": {
               "time": 655,
@@ -4371,7 +4726,9 @@
               "first": 655,
               "requests": 31,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 22168,
+              "bytesReceived": 95777
             },
             "S8": {
               "time": 349,
@@ -4382,7 +4739,9 @@
               "first": 333,
               "requests": 19,
               "results": 1159,
-              "expected": 1159
+              "expected": 1159,
+              "bytesSent": 11239,
+              "bytesReceived": 263188
             },
             "S9": {
               "time": 462,
@@ -4393,7 +4752,9 @@
               "first": 339,
               "requests": 29,
               "results": 333,
-              "expected": 333
+              "expected": 333,
+              "bytesSent": 23065,
+              "bytesReceived": 161863
             },
             "S10": {
               "time": 920,
@@ -4404,7 +4765,9 @@
               "first": 570,
               "requests": 197,
               "results": 9054,
-              "expected": 9054
+              "expected": 9054,
+              "bytesSent": 368913,
+              "bytesReceived": 3933376
             },
             "S11": {
               "time": 445,
@@ -4415,7 +4778,9 @@
               "first": 445,
               "requests": 20,
               "results": 3,
-              "expected": 3
+              "expected": 3,
+              "bytesSent": 19780,
+              "bytesReceived": 96599
             },
             "S12": {
               "time": 945,
@@ -4426,7 +4791,9 @@
               "first": 687,
               "requests": 391,
               "results": 393,
-              "expected": 393
+              "expected": 393,
+              "bytesSent": 506543,
+              "bytesReceived": 911534
             },
             "S13": {
               "time": 663,
@@ -4437,7 +4804,9 @@
               "first": 653,
               "requests": 38,
               "results": 28,
-              "expected": 28
+              "expected": 28,
+              "bytesSent": 43480,
+              "bytesReceived": 130781
             },
             "S14": {
               "time": 2308,
@@ -4448,7 +4817,9 @@
               "first": 666,
               "requests": 278,
               "results": 1620,
-              "expected": 1620
+              "expected": 1620,
+              "bytesSent": 518803,
+              "bytesReceived": 1150849
             }
           }
         },
@@ -4465,7 +4836,10 @@
               "first": 750,
               "requests": 688,
               "results": 1000,
-              "expected": 1000
+              "expected": 1000,
+              "bytesSent": 1180715,
+              "bytesReceived": 3027589,
+              "voidBytes": 508384
             },
             "C2": {
               "time": 1255,
@@ -4476,7 +4850,10 @@
               "first": 1255,
               "requests": 327,
               "results": 4,
-              "expected": 4
+              "expected": 4,
+              "bytesSent": 402409,
+              "bytesReceived": 1174907,
+              "voidBytes": 508384
             },
             "C3": {
               "time": 4260,
@@ -4487,7 +4864,10 @@
               "first": 3121,
               "requests": 38,
               "results": 9,
-              "expected": 9
+              "expected": 9,
+              "bytesSent": 24641,
+              "bytesReceived": 65199650,
+              "voidBytes": 508384
             },
             "C4": {
               "time": 888,
@@ -4498,7 +4878,10 @@
               "first": 780,
               "requests": 32,
               "results": 50,
-              "expected": 50
+              "expected": 50,
+              "bytesSent": 16048,
+              "bytesReceived": 36178191,
+              "voidBytes": 508384
             },
             "C5": {
               "time": 1120,
@@ -4509,7 +4892,10 @@
               "first": 646,
               "requests": 127,
               "results": 500,
-              "expected": 500
+              "expected": 500,
+              "bytesSent": 241036,
+              "bytesReceived": 6908698,
+              "voidBytes": 508384
             },
             "C6": {
               "time": 3727,
@@ -4520,7 +4906,10 @@
               "first": 3725,
               "requests": 665,
               "results": 148,
-              "expected": 148
+              "expected": 148,
+              "bytesSent": 1290091,
+              "bytesReceived": 36758829,
+              "voidBytes": 508384
             },
             "C7": {
               "time": 866,
@@ -4531,7 +4920,10 @@
               "first": 858,
               "requests": 44,
               "results": 134,
-              "expected": 134
+              "expected": 134,
+              "bytesSent": 38455,
+              "bytesReceived": 547035,
+              "voidBytes": 508384
             },
             "C8": {
               "time": 1068,
@@ -4542,7 +4934,10 @@
               "first": 802,
               "requests": 140,
               "results": 3073,
-              "expected": 3073
+              "expected": 3073,
+              "bytesSent": 263843,
+              "bytesReceived": 935967,
+              "voidBytes": 508384
             },
             "C9": {
               "time": 1007,
@@ -4553,7 +4948,10 @@
               "first": 1004,
               "requests": 190,
               "results": 100,
-              "expected": 100
+              "expected": 100,
+              "bytesSent": 365539,
+              "bytesReceived": 5312851,
+              "voidBytes": 508384
             },
             "S1": {
               "time": 472,
@@ -4564,7 +4962,10 @@
               "first": 361,
               "requests": 29,
               "results": 90,
-              "expected": 90
+              "expected": 90,
+              "bytesSent": 16104,
+              "bytesReceived": 527022,
+              "voidBytes": 508384
             },
             "S2": {
               "time": 457,
@@ -4575,7 +4976,10 @@
               "first": 456,
               "requests": 19,
               "results": 1,
-              "expected": 1
+              "expected": 1,
+              "bytesSent": 9831,
+              "bytesReceived": 505485,
+              "voidBytes": 508384
             },
             "S3": {
               "time": 590,
@@ -4586,7 +4990,10 @@
               "first": 590,
               "requests": 20,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 11494,
+              "bytesReceived": 506604,
+              "voidBytes": 508384
             },
             "S4": {
               "time": 716,
@@ -4597,7 +5004,10 @@
               "first": 716,
               "requests": 29,
               "results": 1,
-              "expected": 1
+              "expected": 1,
+              "bytesSent": 20921,
+              "bytesReceived": 509488,
+              "voidBytes": 508384
             },
             "S5": {
               "time": 580,
@@ -4608,7 +5018,10 @@
               "first": 580,
               "requests": 20,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 11307,
+              "bytesReceived": 506440,
+              "voidBytes": 508384
             },
             "S6": {
               "time": 675,
@@ -4619,7 +5032,10 @@
               "first": 670,
               "requests": 20,
               "results": 11,
-              "expected": 11
+              "expected": 11,
+              "bytesSent": 16161,
+              "bytesReceived": 512003,
+              "voidBytes": 508384
             },
             "S7": {
               "time": 691,
@@ -4630,7 +5046,10 @@
               "first": 690,
               "requests": 24,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 14658,
+              "bytesReceived": 507752,
+              "voidBytes": 508384
             },
             "S8": {
               "time": 257,
@@ -4641,7 +5060,10 @@
               "first": 240,
               "requests": 10,
               "results": 1159,
-              "expected": 1159
+              "expected": 1159,
+              "bytesSent": 5425,
+              "bytesReceived": 676800,
+              "voidBytes": 508384
             },
             "S9": {
               "time": 497,
@@ -4652,7 +5074,10 @@
               "first": 377,
               "requests": 29,
               "results": 333,
-              "expected": 333
+              "expected": 333,
+              "bytesSent": 21915,
+              "bytesReceived": 577741,
+              "voidBytes": 508384
             },
             "S10": {
               "time": 930,
@@ -4663,7 +5088,10 @@
               "first": 494,
               "requests": 188,
               "results": 9054,
-              "expected": 9054
+              "expected": 9054,
+              "bytesSent": 358743,
+              "bytesReceived": 4344222,
+              "voidBytes": 508384
             },
             "S11": {
               "time": 476,
@@ -4674,7 +5102,10 @@
               "first": 476,
               "requests": 12,
               "results": 3,
-              "expected": 3
+              "expected": 3,
+              "bytesSent": 7165,
+              "bytesReceived": 505710,
+              "voidBytes": 508384
             },
             "S12": {
               "time": 982,
@@ -4685,7 +5116,10 @@
               "first": 676,
               "requests": 382,
               "results": 393,
-              "expected": 393
+              "expected": 393,
+              "bytesSent": 494987,
+              "bytesReceived": 1321444,
+              "voidBytes": 508384
             },
             "S13": {
               "time": 704,
@@ -4696,7 +5130,10 @@
               "first": 695,
               "requests": 30,
               "results": 28,
-              "expected": 28
+              "expected": 28,
+              "bytesSent": 33271,
+              "bytesReceived": 541689,
+              "voidBytes": 508384
             },
             "S14": {
               "time": 2370,
@@ -4707,7 +5144,10 @@
               "first": 706,
               "requests": 269,
               "results": 1620,
-              "expected": 1620
+              "expected": 1620,
+              "bytesSent": 507364,
+              "bytesReceived": 1558818,
+              "voidBytes": 508384
             }
           }
         },
@@ -4724,7 +5164,10 @@
               "first": 746,
               "requests": 700,
               "results": 1000,
-              "expected": 1000
+              "expected": 1000,
+              "bytesSent": 1193531,
+              "bytesReceived": 3032164,
+              "voidBytes": 508384
             },
             "C2": {
               "time": 1173,
@@ -4735,7 +5178,10 @@
               "first": 1173,
               "requests": 336,
               "results": 4,
-              "expected": 4
+              "expected": 4,
+              "bytesSent": 416566,
+              "bytesReceived": 1183913,
+              "voidBytes": 508384
             },
             "C3": {
               "time": 4212,
@@ -4746,7 +5192,10 @@
               "first": 3140,
               "requests": 45,
               "results": 9,
-              "expected": 9
+              "expected": 9,
+              "bytesSent": 37296,
+              "bytesReceived": 65208363,
+              "voidBytes": 508384
             },
             "C4": {
               "time": 1073,
@@ -4757,7 +5206,10 @@
               "first": 951,
               "requests": 41,
               "results": 50,
-              "expected": 50
+              "expected": 50,
+              "bytesSent": 33436,
+              "bytesReceived": 40803801,
+              "voidBytes": 508384
             },
             "C5": {
               "time": 1099,
@@ -4768,7 +5220,10 @@
               "first": 655,
               "requests": 136,
               "results": 500,
-              "expected": 500
+              "expected": 500,
+              "bytesSent": 253528,
+              "bytesReceived": 6917682,
+              "voidBytes": 508384
             },
             "C6": {
               "time": 3925,
@@ -4779,7 +5234,10 @@
               "first": 3924,
               "requests": 674,
               "results": 148,
-              "expected": 148
+              "expected": 148,
+              "bytesSent": 1303665,
+              "bytesReceived": 36768741,
+              "voidBytes": 508384
             },
             "C7": {
               "time": 825,
@@ -4790,7 +5248,10 @@
               "first": 814,
               "requests": 52,
               "results": 134,
-              "expected": 134
+              "expected": 134,
+              "bytesSent": 50886,
+              "bytesReceived": 554705,
+              "voidBytes": 508384
             },
             "C8": {
               "time": 1018,
@@ -4801,7 +5262,10 @@
               "first": 810,
               "requests": 148,
               "results": 3073,
-              "expected": 3073
+              "expected": 3073,
+              "bytesSent": 283002,
+              "bytesReceived": 931670,
+              "voidBytes": 508384
             },
             "C9": {
               "time": 994,
@@ -4812,7 +5276,10 @@
               "first": 992,
               "requests": 198,
               "results": 100,
-              "expected": 100
+              "expected": 100,
+              "bytesSent": 382402,
+              "bytesReceived": 5322643,
+              "voidBytes": 508384
             },
             "S1": {
               "time": 467,
@@ -4823,7 +5290,10 @@
               "first": 361,
               "requests": 29,
               "results": 90,
-              "expected": 90
+              "expected": 90,
+              "bytesSent": 17212,
+              "bytesReceived": 528193,
+              "voidBytes": 508384
             },
             "S2": {
               "time": 467,
@@ -4834,7 +5304,10 @@
               "first": 467,
               "requests": 20,
               "results": 1,
-              "expected": 1
+              "expected": 1,
+              "bytesSent": 13262,
+              "bytesReceived": 508510,
+              "voidBytes": 508384
             },
             "S3": {
               "time": 582,
@@ -4845,7 +5318,10 @@
               "first": 582,
               "requests": 28,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 20765,
+              "bytesReceived": 512683,
+              "voidBytes": 508384
             },
             "S4": {
               "time": 691,
@@ -4856,7 +5332,10 @@
               "first": 691,
               "requests": 36,
               "results": 1,
-              "expected": 1
+              "expected": 1,
+              "bytesSent": 29236,
+              "bytesReceived": 515422,
+              "voidBytes": 508384
             },
             "S5": {
               "time": 581,
@@ -4867,7 +5346,10 @@
               "first": 581,
               "requests": 28,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 18967,
+              "bytesReceived": 511593,
+              "voidBytes": 508384
             },
             "S6": {
               "time": 686,
@@ -4878,7 +5360,10 @@
               "first": 679,
               "requests": 27,
               "results": 11,
-              "expected": 11
+              "expected": 11,
+              "bytesSent": 23731,
+              "bytesReceived": 517020,
+              "voidBytes": 508384
             },
             "S7": {
               "time": 683,
@@ -4889,7 +5374,10 @@
               "first": 683,
               "requests": 31,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 22123,
+              "bytesReceived": 512766,
+              "voidBytes": 508384
             },
             "S8": {
               "time": 380,
@@ -4900,7 +5388,10 @@
               "first": 354,
               "requests": 19,
               "results": 1159,
-              "expected": 1159
+              "expected": 1159,
+              "bytesSent": 11194,
+              "bytesReceived": 680237,
+              "voidBytes": 508384
             },
             "S9": {
               "time": 490,
@@ -4911,7 +5402,10 @@
               "first": 368,
               "requests": 29,
               "results": 333,
-              "expected": 333
+              "expected": 333,
+              "bytesSent": 23020,
+              "bytesReceived": 578912,
+              "voidBytes": 508384
             },
             "S10": {
               "time": 1094,
@@ -4922,7 +5416,10 @@
               "first": 661,
               "requests": 197,
               "results": 9054,
-              "expected": 9054
+              "expected": 9054,
+              "bytesSent": 368868,
+              "bytesReceived": 4350439,
+              "voidBytes": 508384
             },
             "S11": {
               "time": 454,
@@ -4933,7 +5430,10 @@
               "first": 454,
               "requests": 20,
               "results": 3,
-              "expected": 3
+              "expected": 3,
+              "bytesSent": 19735,
+              "bytesReceived": 513648,
+              "voidBytes": 508384
             },
             "S12": {
               "time": 996,
@@ -4944,7 +5444,10 @@
               "first": 727,
               "requests": 391,
               "results": 393,
-              "expected": 393
+              "expected": 393,
+              "bytesSent": 506498,
+              "bytesReceived": 1328593,
+              "voidBytes": 508384
             },
             "S13": {
               "time": 699,
@@ -4955,7 +5458,10 @@
               "first": 694,
               "requests": 38,
               "results": 28,
-              "expected": 28
+              "expected": 28,
+              "bytesSent": 43435,
+              "bytesReceived": 547770,
+              "voidBytes": 508384
             },
             "S14": {
               "time": 2350,
@@ -4966,7 +5472,10 @@
               "first": 691,
               "requests": 278,
               "results": 1620,
-              "expected": 1620
+              "expected": 1620,
+              "bytesSent": 514835,
+              "bytesReceived": 1562331,
+              "voidBytes": 508384
             }
           }
         },
@@ -4983,7 +5492,9 @@
               "first": 5642,
               "requests": 1315,
               "results": 1000,
-              "expected": 1000
+              "expected": 1000,
+              "bytesSent": 1367020,
+              "bytesReceived": 2255027
             },
             "C2": {
               "time": 2287,
@@ -4994,7 +5505,9 @@
               "first": 1681,
               "requests": 327,
               "results": 4,
-              "expected": 4
+              "expected": 4,
+              "bytesSent": 947726,
+              "bytesReceived": 789855
             },
             "C3": {
               "time": 9598,
@@ -5005,7 +5518,9 @@
               "first": 9597,
               "requests": 1892,
               "results": 9,
-              "expected": 9
+              "expected": 9,
+              "bytesSent": 4414331,
+              "bytesReceived": 2848913
             },
             "C4": {
               "time": 141026,
@@ -5016,7 +5531,9 @@
               "first": 130087,
               "requests": 27823,
               "results": 50,
-              "expected": 50
+              "expected": 50,
+              "bytesSent": 62807070,
+              "bytesReceived": 53034236
             },
             "C5": {
               "time": 152871,
@@ -5027,7 +5544,9 @@
               "first": 8445,
               "requests": 29212,
               "results": 500,
-              "expected": 500
+              "expected": 500,
+              "bytesSent": 69356789,
+              "bytesReceived": 164559596
             },
             "C6": {
               "time": 37279,
@@ -5038,7 +5557,9 @@
               "first": 37275,
               "requests": 7380,
               "results": 148,
-              "expected": 148
+              "expected": 148,
+              "bytesSent": 18633923,
+              "bytesReceived": 11317812
             },
             "C7": {
               "time": 19741,
@@ -5049,7 +5570,9 @@
               "first": 643,
               "requests": 533,
               "results": 134,
-              "expected": 134
+              "expected": 134,
+              "bytesSent": 296520,
+              "bytesReceived": 176554
             },
             "C8": {
               "time": 63111,
@@ -5060,7 +5583,9 @@
               "first": 1116,
               "requests": 838,
               "results": 3073,
-              "expected": 3073
+              "expected": 3073,
+              "bytesSent": 1228792,
+              "bytesReceived": 1912783
             },
             "C9": {
               "time": null,
@@ -5083,7 +5608,9 @@
               "first": 313,
               "requests": 20,
               "results": 90,
-              "expected": 90
+              "expected": 90,
+              "bytesSent": 11244,
+              "bytesReceived": 23685
             },
             "S2": {
               "time": 304,
@@ -5094,7 +5621,9 @@
               "first": 303,
               "requests": 11,
               "results": 1,
-              "expected": 1
+              "expected": 1,
+              "bytesSent": 7935,
+              "bytesReceived": 5139
             },
             "S3": {
               "time": 424,
@@ -5105,7 +5634,9 @@
               "first": 424,
               "requests": 19,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 15842,
+              "bytesReceived": 9638
             },
             "S4": {
               "time": 523,
@@ -5116,7 +5647,9 @@
               "first": 523,
               "requests": 27,
               "results": 1,
-              "expected": 1
+              "expected": 1,
+              "bytesSent": 25174,
+              "bytesReceived": 12115
             },
             "S5": {
               "time": 428,
@@ -5127,7 +5660,9 @@
               "first": 427,
               "requests": 19,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 14035,
+              "bytesReceived": 8512
             },
             "S6": {
               "time": 528,
@@ -5138,7 +5673,9 @@
               "first": 528,
               "requests": 18,
               "results": 11,
-              "expected": 11
+              "expected": 11,
+              "bytesSent": 20368,
+              "bytesReceived": 12925
             },
             "S7": {
               "time": 533,
@@ -5149,7 +5686,9 @@
               "first": 533,
               "requests": 22,
               "results": 2,
-              "expected": 2
+              "expected": 2,
+              "bytesSent": 21016,
+              "bytesReceived": 11394
             },
             "S8": {
               "time": 227,
@@ -5160,7 +5699,9 @@
               "first": 215,
               "requests": 19,
               "results": 1159,
-              "expected": 1159
+              "expected": 1159,
+              "bytesSent": 7429,
+              "bytesReceived": 175804
             },
             "S9": {
               "time": 325,
@@ -5171,7 +5712,9 @@
               "first": 319,
               "requests": 20,
               "results": 333,
-              "expected": 333
+              "expected": 333,
+              "bytesSent": 19707,
+              "bytesReceived": 76212
             },
             "S10": {
               "time": 2988,
@@ -5182,7 +5725,9 @@
               "first": 425,
               "requests": 605,
               "results": 9054,
-              "expected": 9054
+              "expected": 9054,
+              "bytesSent": 730453,
+              "bytesReceived": 3102948
             },
             "S11": {
               "time": 312,
@@ -5193,7 +5738,9 @@
               "first": 309,
               "requests": 12,
               "results": 3,
-              "expected": 3
+              "expected": 3,
+              "bytesSent": 14905,
+              "bytesReceived": 10438
             },
             "S12": {
               "time": 2057,
@@ -5204,7 +5751,9 @@
               "first": 1652,
               "requests": 382,
               "results": 393,
-              "expected": 393
+              "expected": 393,
+              "bytesSent": 1073883,
+              "bytesReceived": 953215
             },
             "S13": {
               "time": 155737,
@@ -5215,7 +5764,9 @@
               "first": 155642,
               "requests": 30540,
               "results": 28,
-              "expected": 28
+              "expected": 28,
+              "bytesSent": 97187115,
+              "bytesReceived": 48053447
             },
             "S14": {
               "time": 1466,
@@ -5226,7 +5777,9 @@
               "first": 825,
               "requests": 271,
               "results": 1620,
-              "expected": 1620
+              "expected": 1620,
+              "bytesSent": 645505,
+              "bytesReceived": 1287842
             }
           }
         }
