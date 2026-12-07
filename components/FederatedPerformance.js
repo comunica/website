@@ -308,7 +308,8 @@ function QueryResults({ data }) {
     const [ metricId, setMetric ] = useState('time');
     const [ selected, setSelected ] = useState(null);
     const [ showTable, setShowTable ] = useState(false);
-    const runs = data.runs.filter(run => run.sources === current).sort((a, b) => a.delay - b.delay);
+    // The largest delay comes first and is shown by default, as the closest to sources on the Web, and no delay last.
+    const runs = data.runs.filter(run => run.sources === current).sort((a, b) => b.delay - a.delay);
     const run = runs.find(r => r.delay === delays[current]) ?? runs[0];
     const metric = METRICS.find(m => m.id === metricId);
     const analysis = useMemo(() => analyze(run, data.reference, metric), [ run, data.reference, metric ]);

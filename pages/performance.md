@@ -47,16 +47,18 @@ which differ in how they select the sources of each triple pattern and estimate 
 - **COUNT + VoID** and **ASK + VoID**: the same, over [VoID descriptions](https://www.w3.org/TR/void/) of the sources,
   which give the cardinality of most patterns without sending queries to the sources.
 
+The engines and the sources run on one machine, where a request takes less than a millisecond.
+On the Web, sources are elsewhere, and each request takes at least one round trip more.
+That is why we add a delay of 100, 50 or 20 ms per round trip between the engines and the Oxigraph sources,
+which is about the delay to a source across an ocean, on the same continent, and in the same region.
+The results below start with a delay of 100 ms.
+
 <federated-performance>
 </federated-performance>
 
 ### Network delay
 
-In the results above, the engines and the sources run on the same machine, so that a request takes less than a millisecond.
-On the Web, sources are elsewhere, and each request takes at least one round trip more.
-That is why we also run all engines with a delay of 20, 50 and 100 ms per round trip to the sources,
-which is about the delay to a source in the same region, on the same continent, and across an ocean.
-The fewer requests an engine has to wait for one after the other, the less it slows down.
+The more requests an engine has to wait for one after the other, the more it slows down as the delay to the sources grows.
 
 <federated-performance view="delays">
 </federated-performance>
