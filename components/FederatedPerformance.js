@@ -12,16 +12,10 @@ const SURFACE = 'var(--perf-surface, #ffffff)';
 const SHAPES = { 'comunica-ask': 'diamond', 'comunica-void': 'square', 'comunica-ask-void': 'triangle' };
 const QUERY_GROUPS = [ 'S', 'C', 'L', 'CH', 'B' ];
 
-// The bytes of the requests and responses between the engine and the sources, including HTTP headers and VoID descriptions.
-function transferred(template) {
-    return template.bytesSent === null || template.bytesSent === undefined ? null : template.bytesSent + template.bytesReceived;
-}
-
 const METRICS = [
-    { id: 'time', label: 'Time', short: 'time', noun: 'time', unit: 'time', value: t => t.time },
-    { id: 'first', label: 'First result', short: 'first result', noun: 'time to the first result', unit: 'time', value: t => t.first },
-    { id: 'requests', label: 'HTTP requests', short: 'requests', noun: 'number of HTTP requests', unit: 'count', value: t => t.requests },
-    { id: 'bytes', label: 'Data transferred', short: 'data', noun: 'data transferred', unit: 'bytes', value: transferred },
+    { id: 'time', label: 'Time', short: 'time', noun: 'time', isTime: true, value: t => t.time },
+    { id: 'first', label: 'First result', short: 'first result', noun: 'time to the first result', isTime: true, value: t => t.first },
+    { id: 'requests', label: 'HTTP requests', short: 'requests', noun: 'number of HTTP requests', isTime: false, value: t => t.requests },
 ];
 
 const collator = new Intl.Collator('en', { numeric: true });
@@ -42,27 +36,13 @@ function formatCount(count) {
     return count >= 10000 ? `${format(count / 1000, count < 100000 ? 1 : 0)}K` : format(count, 0);
 }
 
-function byteUnit(bytes) {
-    return [[ 'GB', 1e9 ], [ 'MB', 1e6 ], [ 'kB', 1e3 ]].find(([ , size ]) => bytes >= size) ?? [ 'B', 1 ];
-}
-
-function formatBytes(bytes) {
-    const [ unit, size ] = byteUnit(bytes);
-    const value = bytes / size;
-    return `${format(value, size === 1 || value >= 100 ? 0 : value >= 10 ? 1 : 2)} ${unit}`;
-}
-
 function formatValue(metric, value) {
-    return { time: formatTime, count: formatCount, bytes: formatBytes }[metric.unit](value);
+    return metric.isTime ? formatTime(value) : formatCount(value);
 }
 
-// Ticks of a logarithmic axis are powers of ten, such as 0.1 ms, 10 ms, 1 s, 1, 100 and 10K requests, or 10 kB and 1 MB.
+// Ticks of a logarithmic axis are powers of ten, such as 0.1 ms, 10 ms, 1 s, or 1, 100 and 10K requests.
 function formatLogTick(metric, value) {
-    if (metric.unit === 'bytes') {
-        const [ unit, size ] = byteUnit(value);
-        return `${Number((value / size).toPrecision(3))} ${unit}`;
-    }
-    if (metric.unit === 'count') {
+    if (!metric.isTime) {
         return value < 1000 ? String(value) : `${format(value / 1000, 0)}K`;
     }
     return value < 1000 ? `${Number(value.toPrecision(1))} ms` : `${format(value / 1000, 0)} s`;
@@ -116,14 +96,9 @@ function failure(template) {
     return /time ?out|timed out/iu.test(template.error ?? '') ? 'timeout' : 'failed';
 }
 
-// The metrics that some query in these runs has a value for, such as the data transferred, which not every run measures.
-function metricsOf(runs) {
-    return METRICS.filter(metric => runs.some(run => run.engines.some(engine => Object.values(engine.templates).some(t => usable(t, metric)))));
-}
-
 // Values on a logarithmic scale, and their means, need a lower bound.
 function bounded(metric, value) {
-    return Math.max(value, metric.unit === 'time' ? 0.01 : 1);
+    return Math.max(value, metric.isTime ? 0.01 : 1);
 }
 
 function engineStyle(name, selected) {
@@ -213,19 +188,15 @@ export default function FederatedPerformance({ src = DEFAULT_SOURCE, data }) {
 
 function Segmented({ label, options, value, onChange }) {
     return (
-        <div className="perf-segmented" role="group" aria-label={label}>
-            {options.map(option => (
-                <button key={option.id} type="button" aria-pressed={option.id === value} disabled={option.disabled} title={option.title}
-                    onClick={() => onChange(option.id)}>{option.label}</button>
-            ))}
+        <div className="perf-control" role="group" aria-label={label}>
+            <span className="perf-control-label" aria-hidden="true">{label}</span>
+            <div className="perf-segmented">
+                {options.map(option => (
+                    <button key={option.id} type="button" aria-pressed={option.id === value} onClick={() => onChange(option.id)}>{option.label}</button>
+                ))}
+            </div>
         </div>
     );
-}
-
-// The metrics that the current run did not measure, such as the data transferred without a delay, are disabled.
-function MetricToggle({ metrics, available, metric, setMetric }) {
-    const options = metrics.map(m => available.includes(m) ? m : { ...m, disabled: true, title: `The ${m.noun} was not measured for this run` });
-    return metrics.length > 1 && <Segmented label="Metric" options={options} value={metric.id} onChange={setMetric}/>;
 }
 
 function Marker({ shape, color, hollow, size = 5, x = 0, y = 0 }) {
@@ -273,10 +244,6 @@ function Best({ value, children }) {
     return value ? <strong className="perf-best">{children}</strong> : children;
 }
 
-function DefaultTag() {
-    return <span className="perf-tag" title="The default configuration of Comunica">default</span>;
-}
-
 function EngineName({ engine, style, selected, select, isReference }) {
     if (isReference || !select) {
         return <span className="perf-engine"><Swatch shape={style.shape} color={style.color}/>{engine.label}</span>;
@@ -299,10 +266,7 @@ function QueryResults({ data }) {
     // The largest delay comes first and is shown by default, as the closest to sources on the Web, and no delay last.
     const runs = data.runs.filter(run => run.sources === current).sort((a, b) => b.delay - a.delay);
     const run = runs.find(r => r.delay === delays[current]) ?? runs[0];
-    const metrics = useMemo(() => metricsOf(data.runs), [ data ]);
-    const available = useMemo(() => metricsOf([ run ]), [ run ]);
-    // The chosen metric is kept for the runs that measured it, and the time is shown for the others.
-    const metric = available.find(m => m.id === metricId) ?? METRICS[0];
+    const metric = METRICS.find(m => m.id === metricId);
     const analysis = useMemo(() => analyze(run, data.reference, metric), [ run, data.reference, metric ]);
     const style = engine => engineStyle(engine.name, selected);
 
@@ -310,19 +274,19 @@ function QueryResults({ data }) {
         <div className="perf">
             <div className="perf-controls">
                 {sources.length > 1 && (
-                    <Segmented label="Sources" value={current} onChange={setCurrent}
-                        options={sources.map(name => ({ id: name, label: data.runs.find(r => r.sources === name).sourcesLabel }))}/>
+                    <Segmented label="Federation members" value={current} onChange={setCurrent}
+                        options={sources.map(name => ({ id: name, label: `${data.runs.find(r => r.sources === name).sourcesLabel} endpoints` }))}/>
                 )}
                 {runs.length > 1 && (
-                    <Segmented label="Round-trip delay to the sources" value={run.delay} onChange={delay => setDelays({ ...delays, [current]: delay })}
+                    <Segmented label="Round-trip delay" value={run.delay} onChange={delay => setDelays({ ...delays, [current]: delay })}
                         options={runs.map(r => ({ id: r.delay, label: delayLabel(r.delay) }))}/>
                 )}
-                <MetricToggle metrics={metrics} available={available} metric={metric} setMetric={setMetric}/>
+                <Segmented label="Metric" options={METRICS} value={metric.id} onChange={setMetric}/>
             </div>
 
             <p className="perf-caption">{describeRun(data, run, analysis, metric)}</p>
 
-            <EngineTable analysis={analysis} metric={metric} selected={selected} select={setSelected} style={style} defaultEngine={data.defaultEngine}/>
+            <EngineTable analysis={analysis} metric={metric} selected={selected} select={setSelected} style={style}/>
             <Legend engines={analysis.engines} style={style}/>
             <DotPlot analysis={analysis} metric={metric} style={style}/>
 
@@ -346,9 +310,6 @@ function describeRun(data, run, analysis, metric) {
         parts.push(`Each query was executed ${setup.replication} times after ${warmup} warm-up round${warmup === 1 ? '' : 's'}, and the values are the ${setup.aggregate ?? 'median'}s.`);
     }
     parts.push(`Mean (geometric) and Total cover the ${analysis.common.length} queries that every engine answered.`);
-    if (metric.unit === 'bytes') {
-        parts.push('The data transferred counts the requests and responses between the engine and the sources in both directions, including HTTP headers and VoID descriptions.');
-    }
     // Such as how a metric was measured, when that differs from the others
     if (setup.metricNotes?.[metric.id]) {
         parts.push(setup.metricNotes[metric.id]);
@@ -374,7 +335,7 @@ function SetupNote({ data, run }) {
     return <p className="perf-muted perf-footnote">{`${parts.join(', ')}${last}.`}</p>;
 }
 
-function EngineTable({ analysis, metric, selected, select, style, defaultEngine }) {
+function EngineTable({ analysis, metric, selected, select, style }) {
     const lower = (a, b) => a < b;
     const { rows, ref } = analysis;
     const bestAnswered = best(rows.map(row => row.answered), (a, b) => a > b);
@@ -398,10 +359,7 @@ function EngineTable({ analysis, metric, selected, select, style, defaultEngine 
                         const isReference = ref && engine.name === ref.name;
                         return (
                             <tr key={engine.name} className={engine.name === selected ? 'perf-selected' : isReference ? 'perf-reference' : undefined}>
-                                <th scope="row">
-                                    <EngineName engine={engine} style={style(engine)} selected={selected} select={select} isReference={isReference}/>
-                                    {engine.name === defaultEngine && <DefaultTag/>}
-                                </th>
+                                <th scope="row"><EngineName engine={engine} style={style(engine)} selected={selected} select={select} isReference={isReference}/></th>
                                 <td><Best value={row.answered === bestAnswered}>{row.answered} of {analysis.queries.length}</Best></td>
                                 <td>{row.mean === null ? '–' : <Best value={row.mean === bestMean}>{formatValue(metric, row.mean)}</Best>}</td>
                                 <td>{row.total === null ? '–' : <Best value={row.total === bestTotal}>{formatValue(metric, row.total)}</Best>}</td>
@@ -420,7 +378,7 @@ function Relative({ row, metric }) {
         return <span className="perf-muted">no shared queries</span>;
     }
     const ratio = row.relative >= 1 ? row.relative : 1 / row.relative;
-    const words = { time: [ 'slower', 'faster' ], count: [ 'more', 'fewer' ], bytes: [ 'more', 'less' ]}[metric.unit];
+    const words = metric.isTime ? [ 'slower', 'faster' ] : [ 'more', 'fewer' ];
     const word = words[row.relative >= 1 ? 0 : 1];
     return (
         <span title={`Geometric mean of the ratio over the ${row.shared} queries that both engines answered`}>
@@ -547,15 +505,6 @@ function details(template, metric) {
     if (metric.id !== 'requests' && template.requests !== null && template.requests !== undefined) {
         parts.push(`${formatCount(template.requests)} requests`);
     }
-    if (metric.id !== 'bytes' && transferred(template) !== null) {
-        parts.push(`${formatBytes(transferred(template))} transferred`);
-    }
-    if (metric.id === 'bytes' && transferred(template) !== null) {
-        parts.push(`${formatBytes(template.bytesSent)} sent`);
-        if (template.voidBytes) {
-            parts.push(`${formatBytes(template.voidBytes)} of VoID descriptions`);
-        }
-    }
     if (!complete(template)) {
         parts.push(`${formatCount(template.results)} of ${formatCount(template.expected)} results`);
     } else if (template.valuesDiffer) {
@@ -588,15 +537,13 @@ function QueryTooltip({ analysis, query, metric, style, top, left, width }) {
 
 function ValueTable({ analysis }) {
     const { engines, queries } = analysis;
-    const showBytes = engines.some(engine => Object.values(engine.templates).some(t => transferred(t) !== null));
-    const columns = showBytes ? 4 : 3;
     return (
         <div className="table-wrapper">
             <table className="perf-values perf-grouped">
                 <thead>
                     <tr>
                         <th scope="col" rowSpan={2}>Query</th>
-                        {engines.map(engine => <th key={engine.name} scope="colgroup" colSpan={columns} className="perf-group">{engine.label}</th>)}
+                        {engines.map(engine => <th key={engine.name} scope="colgroup" colSpan={3} className="perf-group">{engine.label}</th>)}
                         <th scope="col" rowSpan={2} title="The number of results of a correct execution">Results</th>
                     </tr>
                     <tr>
@@ -605,7 +552,6 @@ function ValueTable({ analysis }) {
                                 <th scope="col" className="perf-sub">Time</th>
                                 <th scope="col" className="perf-sub" title="Time to the first result">First</th>
                                 <th scope="col" className="perf-sub" title="HTTP requests to the sources">Requests</th>
-                                {showBytes && <th scope="col" className="perf-sub" title="Data sent to and received from the sources">Data</th>}
                             </React.Fragment>
                         ))}
                     </tr>
@@ -623,7 +569,6 @@ function ValueTable({ analysis }) {
                                         return (
                                             <React.Fragment key={engine.name}>
                                                 <td className="perf-muted">{status}</td><td className="perf-sub">–</td><td className="perf-sub">–</td>
-                                                {showBytes && <td className="perf-sub">–</td>}
                                             </React.Fragment>
                                         );
                                     }
@@ -633,7 +578,6 @@ function ValueTable({ analysis }) {
                                             <td>{formatTime(t.time)}{flag}</td>
                                             <td className="perf-sub">{t.first === null || t.first === undefined ? '–' : formatTime(t.first)}</td>
                                             <td className="perf-sub">{t.requests === null || t.requests === undefined ? '–' : formatCount(t.requests)}</td>
-                                            {showBytes && <td className="perf-sub">{transferred(t) === null ? '–' : formatBytes(transferred(t))}</td>}
                                         </React.Fragment>
                                     );
                                 })}

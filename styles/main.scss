@@ -1306,9 +1306,20 @@ main .date {
 .perf-controls {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1rem;
+    align-items: flex-end;
+    gap: 0.75rem 1.25rem;
     margin-bottom: 0.5rem;
+}
+
+.perf-control {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.perf-control-label {
+    color: #52514e;
+    font-size: 0.8rem;
 }
 
 .perf-segmented {
@@ -1543,21 +1554,4 @@ table.perf-grouped {
     .perf-sub {
         color: #52514e;
     }
-}
-
-.perf-tag {
-    margin-left: 0.4rem;
-    padding: 0 0.35rem;
-    border: 1px solid $color-comunica-red;
-    border-radius: 3px;
-    color: $color-comunica-red;
-    font-size: 0.75rem;
-    font-weight: 600;
-}
-
-// Metrics that the current run did not measure
-.perf-segmented button:disabled {
-    background: #fff;
-    color: #8f8e88;
-    cursor: not-allowed;
 }
