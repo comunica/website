@@ -8,9 +8,8 @@ const COLOR_COMUNICA = 'var(--perf-comunica, #9C0510)';
 const COLOR_SELECTED = 'var(--perf-selected, #2a78d6)';
 const COLOR_OTHER = 'var(--perf-other, #8f8e88)';
 const SURFACE = 'var(--perf-surface, #ffffff)';
-// The configurations of Comunica share a color, so they differ in marker and line.
+// The configurations of Comunica share a color, so they differ in marker.
 const SHAPES = { 'comunica-ask': 'diamond', 'comunica-void': 'square', 'comunica-ask-void': 'triangle' };
-const DASHES = { 'comunica-ask': '7 3', 'comunica-void': '2 3', 'comunica-ask-void': '7 3 2 3' };
 const QUERY_GROUPS = [ 'S', 'C', 'L', 'CH', 'B' ];
 
 // The bytes of the requests and responses between the engine and the sources, including HTTP headers and VoID descriptions.
@@ -69,17 +68,6 @@ function formatLogTick(metric, value) {
     return value < 1000 ? `${Number(value.toPrecision(1))} ms` : `${format(value / 1000, 0)} s`;
 }
 
-function formatLinearTick(metric, value) {
-    if (value === 0 || metric.unit === 'count') {
-        return formatCount(value);
-    }
-    if (metric.unit === 'bytes') {
-        const [ unit, size ] = byteUnit(value);
-        return `${Number((value / size).toFixed(2))} ${unit}`;
-    }
-    return value < 1000 ? `${value} ms` : `${Number((value / 1000).toFixed(2))} s`;
-}
-
 function formatTriples(triples) {
     return triples >= 1e6 ? `${format(triples / 1e6, triples < 1e7 ? 1 : 0)}M triples` : `${format(triples / 1e3, 0)}K triples`;
 }
@@ -124,7 +112,8 @@ function failure(template) {
     if (template.time !== null && template.failed < template.executions) {
         return `${template.failed} of ${template.executions} failed`;
     }
-    return /time ?out|timed out/iu.test(template.error ?? '') ? 'timeout' : 'error';
+    // Engines can report a timeout as an error, so failures are only called timeouts when the error says so.
+    return /time ?out|timed out/iu.test(template.error ?? '') ? 'timeout' : 'failed';
 }
 
 // The metrics that some query in these runs has a value for, such as the data transferred, which not every run measures.
@@ -141,7 +130,6 @@ function engineStyle(name, selected) {
     const comunica = name.startsWith('comunica');
     return {
         shape: SHAPES[name] ?? 'circle',
-        dash: DASHES[name],
         color: name === selected ? COLOR_SELECTED : comunica ? COLOR_COMUNICA : COLOR_OTHER,
         emphasized: comunica || name === selected,
     };
@@ -169,26 +157,6 @@ function analyze(run, reference, metric) {
     return { engines, queries, common, rows, ref };
 }
 
-// The mean and total per engine and delay, over the queries that every engine answered at every delay.
-function analyzeDelays(runs, metric) {
-    const all = runs.flatMap(run => run.engines);
-    const engines = [ ...new Set(all.map(engine => engine.name)) ].map(name => all.find(engine => engine.name === name));
-    const queries = sortQueries(all.flatMap(engine => Object.keys(engine.templates)));
-    const common = queries.filter(q => all.every(engine => usable(engine.templates[q], metric)));
-    const series = engines.map(engine => ({
-        engine,
-        points: runs.map(run => {
-            const current = run.engines.find(e => e.name === engine.name);
-            if (!current || common.length === 0) {
-                return null;
-            }
-            const values = common.map(q => bounded(metric, metric.value(current.templates[q])));
-            return { delay: run.delay, mean: geomean(values), total: values.reduce((sum, v) => sum + v, 0) };
-        }),
-    }));
-    return { runs, engines, queries, common, series };
-}
-
 const loaded = {};
 function useResults(src, given) {
     const [ state, setState ] = useState({ data: given ?? null, error: null });
@@ -198,7 +166,7 @@ function useResults(src, given) {
             return undefined;
         }
         let cancelled = false;
-        // The views on one page share one download.
+        // The instances on one page share one download.
         loaded[src] ??= fetch(src).then(response => response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`)));
         loaded[src].then(
             data => !cancelled && setState({ data, error: null }),
@@ -231,21 +199,14 @@ function useWidth(ref) {
     return width;
 }
 
-// Shows the results per query (view "queries", the default), the effect of network delays ("delays"),
-// or the results over each type of sources ("sources").
-export default function FederatedPerformance({ src = DEFAULT_SOURCE, data, view = 'queries' }) {
+// Shows the results per query, for each type of sources and network delay.
+export default function FederatedPerformance({ src = DEFAULT_SOURCE, data }) {
     const results = useResults(src, data);
     if (results.error) {
         return <p className="perf-status">The results could not be loaded ({results.error.message}).</p>;
     }
     if (!results.data) {
         return <p className="perf-status">Loading the results…</p>;
-    }
-    if (view === 'delays') {
-        return <DelayResults data={results.data}/>;
-    }
-    if (view === 'sources') {
-        return <SourceResults data={results.data}/>;
     }
     return <QueryResults data={results.data}/>;
 }
@@ -285,15 +246,6 @@ function Swatch({ shape, color, hollow }) {
     return (
         <svg className="perf-swatch" width={16} height={16} viewBox="-8 -8 16 16" aria-hidden="true">
             <Marker shape={shape} color={color} hollow={hollow}/>
-        </svg>
-    );
-}
-
-function LineSwatch({ style }) {
-    return (
-        <svg className="perf-swatch" width={30} height={16} viewBox="-15 -8 30 16" aria-hidden="true">
-            <line x1={-14} x2={14} y1={0} y2={0} style={{ stroke: style.color, strokeWidth: 2 }} strokeDasharray={style.dash}/>
-            <Marker shape={style.shape} color={style.color} size={4}/>
         </svg>
     );
 }
@@ -690,243 +642,6 @@ function ValueTable({ analysis }) {
                 ≠ n: n results instead of the expected number.
                 ~: the expected number of results, but with other values than most engines, such as other datatypes of literals.
             </p>
-        </div>
-    );
-}
-
-function DelayResults({ data }) {
-    const [ metricId, setMetric ] = useState('time');
-    const [ selected, setSelected ] = useState(null);
-    // The type of sources that was run with several delays
-    const sources = data.runs.map(run => run.sources).find(name => data.runs.filter(run => run.sources === name).length > 1);
-    const runs = useMemo(() => data.runs.filter(run => run.sources === sources).sort((a, b) => a.delay - b.delay), [ data, sources ]);
-    // Only the metrics that every delay measured
-    const metrics = useMemo(() => metricsOf(runs).filter(m => runs.every(run => metricsOf([ run ]).includes(m))), [ runs ]);
-    const metric = metrics.find(m => m.id === metricId) ?? METRICS[0];
-    const analysis = useMemo(() => analyzeDelays(runs, metric), [ runs, metric ]);
-    if (!sources) {
-        return <p className="perf-status">These results have no runs with a network delay.</p>;
-    }
-    const style = engine => engineStyle(engine.name, selected);
-    const lower = (a, b) => a < b;
-    const bestMeans = runs.map((_, i) => best(analysis.series.map(s => s.points[i]?.mean), lower));
-    const bestTotals = runs.map((_, i) => best(analysis.series.map(s => s.points[i]?.total), lower));
-    return (
-        <div className="perf">
-            <div className="perf-controls">
-                <MetricToggle metrics={metrics} metric={metric} setMetric={setMetric}/>
-            </div>
-            <p className="perf-caption">
-                {`The geometric mean of the ${metric.noun} per query over ${runs[0].sourcesLabel} sources, by the round-trip delay between the engine and the sources,
-                over the ${analysis.common.length} of ${analysis.queries.length} queries that every engine answered at every delay.`}
-            </p>
-            <ul className="perf-legend" aria-label="Legend">
-                {analysis.engines.map(engine => <li key={engine.name}><LineSwatch style={style(engine)}/>{engine.label}</li>)}
-            </ul>
-            <LineChart analysis={analysis} metric={metric} style={style}/>
-            <div className="table-wrapper">
-                <table className="perf-engines perf-grouped">
-                    <thead>
-                        <tr>
-                            <th scope="col" rowSpan={2}>Engine</th>
-                            {runs.map(run => <th key={run.delay} scope="colgroup" colSpan={2} className="perf-group">{delayLabel(run.delay)}</th>)}
-                        </tr>
-                        <tr>
-                            {runs.map(run => (
-                                <React.Fragment key={run.delay}>
-                                    <th scope="col" className="perf-sub" title={`Geometric mean of the ${metric.noun} per query`}>Mean</th>
-                                    <th scope="col" className="perf-sub" title={`Sum of the ${metric.noun} per query`}>Total</th>
-                                </React.Fragment>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {analysis.series.map(({ engine, points }) => (
-                            <tr key={engine.name} className={engine.name === selected ? 'perf-selected' : undefined}>
-                                <th scope="row"><EngineName engine={engine} style={style(engine)} selected={selected} select={setSelected}/></th>
-                                {points.map((point, i) => (
-                                    <React.Fragment key={runs[i].delay}>
-                                        <td>{point ? <Best value={point.mean === bestMeans[i]}>{formatValue(metric, point.mean)}</Best> : '–'}</td>
-                                        <td className="perf-sub">{point ? <Best value={point.total === bestTotals[i]}>{formatValue(metric, point.total)}</Best> : '–'}</td>
-                                    </React.Fragment>
-                                ))}
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    );
-}
-
-// Steps of 1, 2, 2.5 or 5 times a power of ten, from 0 to at least the maximum.
-function linearTicks(max) {
-    const raw = max / 4;
-    const magnitude = 10 ** Math.floor(Math.log10(raw));
-    const step = [ 1, 2, 2.5, 5, 10 ].find(factor => factor * magnitude >= raw) * magnitude;
-    const ticks = [];
-    for (let tick = 0; tick < max + step * 0.999; tick += step) {
-        ticks.push(Number(tick.toPrecision(12)));
-    }
-    return ticks;
-}
-
-const CHART_HEIGHT = 300;
-
-function LineChart({ analysis, metric, style }) {
-    const container = useRef(null);
-    const width = useWidth(container);
-    const [ hover, setHover ] = useState(null);
-    const { runs, series } = analysis;
-    const values = series.flatMap(s => s.points.filter(Boolean).map(point => point.mean));
-    const ticks = linearTicks(Math.max(...values, { time: 1, count: 10, bytes: 1000 }[metric.unit]));
-    const top = ticks[ticks.length - 1];
-    const left = 58;
-    const right = Math.max(left + 100, width - 20);
-    const plotTop = 10;
-    const plotBottom = CHART_HEIGHT - 44;
-    const maxDelay = Math.max(...runs.map(run => run.delay), 1);
-    const x = delay => left + delay / maxDelay * (right - left);
-    const y = value => plotBottom - value / top * (plotBottom - plotTop);
-    // Each delay has a band to hover or focus, up to halfway to its neighbors.
-    const bands = runs.map((run, i) => {
-        const from = i === 0 ? left - 20 : (x(runs[i - 1].delay) + x(run.delay)) / 2;
-        const to = i === runs.length - 1 ? right + 20 : (x(run.delay) + x(runs[i + 1].delay)) / 2;
-        return { from, to };
-    });
-    const order = [ ...series ].sort((a, b) => Number(style(a.engine).emphasized) - Number(style(b.engine).emphasized));
-
-    return (
-        <div className="perf-plot" ref={container} onMouseLeave={() => setHover(null)}>
-            {width > 0 && (
-                <svg width={width} height={CHART_HEIGHT} role="img" aria-label={`Mean ${metric.noun} by round-trip delay, per engine`}>
-                    {ticks.map(tick => (
-                        <g key={tick}>
-                            <line x1={left} x2={right} y1={y(tick)} y2={y(tick)} className="perf-grid"/>
-                            <text x={left - 8} y={y(tick) + 4} textAnchor="end" className="perf-axis">{formatLinearTick(metric, tick)}</text>
-                        </g>
-                    ))}
-                    {runs.map(run => (
-                        <text key={run.delay} x={x(run.delay)} y={plotBottom + 18} textAnchor="middle" className="perf-axis">{run.delay} ms</text>
-                    ))}
-                    <text x={(left + right) / 2} y={CHART_HEIGHT - 6} textAnchor="middle" className="perf-label">Round-trip delay to the sources</text>
-                    {hover !== null && (
-                        <line x1={x(runs[hover].delay)} x2={x(runs[hover].delay)} y1={plotTop} y2={plotBottom} className="perf-crosshair"/>
-                    )}
-                    {order.map(({ engine, points }) => {
-                        const s = style(engine);
-                        const known = points.filter(Boolean);
-                        return (
-                            <g key={engine.name}>
-                                <path d={known.map((point, i) => `${i === 0 ? 'M' : 'L'}${x(point.delay)},${y(point.mean)}`).join('')}
-                                    style={{ fill: 'none', stroke: s.color, strokeWidth: 2, strokeLinejoin: 'round' }} strokeDasharray={s.dash}/>
-                                {known.map(point => (
-                                    <Marker key={point.delay} x={x(point.delay)} y={y(point.mean)} shape={s.shape} color={s.color} size={s.emphasized ? 5 : 4}/>
-                                ))}
-                            </g>
-                        );
-                    })}
-                    {runs.map((run, i) => (
-                        <rect key={run.delay} x={bands[i].from} y={0} width={bands[i].to - bands[i].from} height={plotBottom + 24}
-                            className="perf-band" tabIndex={0} aria-label={delaySummary(analysis, i, metric)}
-                            onMouseMove={() => setHover(i)} onFocus={() => setHover(i)} onBlur={() => setHover(null)}/>
-                    ))}
-                </svg>
-            )}
-            {hover !== null && width > 0 && (
-                <DelayTooltip analysis={analysis} index={hover} metric={metric} style={style} left={x(runs[hover].delay)} width={width}/>
-            )}
-        </div>
-    );
-}
-
-function delaySummary(analysis, index, metric) {
-    const entries = analysis.series.filter(s => s.points[index]).map(s => `${s.engine.label} ${formatValue(metric, s.points[index].mean)}`);
-    return `${delayLabel(analysis.runs[index].delay)}: ${entries.join(', ')}`;
-}
-
-function DelayTooltip({ analysis, index, metric, style, left, width }) {
-    const entries = analysis.series.filter(s => s.points[index]).sort((a, b) => a.points[index].mean - b.points[index].mean);
-    const tooltipWidth = Math.min(280, width);
-    // Beside the crosshair, on the side with the most room
-    const x = left + 14 + tooltipWidth <= width ? left + 14 : Math.max(0, left - 14 - tooltipWidth);
-    return (
-        <div className="perf-tooltip" style={{ top: 8, left: x, width: tooltipWidth }} aria-hidden="true">
-            <div className="perf-tooltip-title">{`${delayLabel(analysis.runs[index].delay)}, mean ${metric.short}`}</div>
-            <ul>
-                {entries.map(({ engine, points }) => (
-                    <li key={engine.name}>
-                        <span className="perf-key" style={{ background: style(engine).color }}/>
-                        <strong>{formatValue(metric, points[index].mean)}</strong>
-                        <span className="perf-muted">{`${engine.label}, ${formatValue(metric, points[index].total)} in total`}</span>
-                    </li>
-                ))}
-            </ul>
-        </div>
-    );
-}
-
-function SourceResults({ data }) {
-    const runs = data.runs.filter(run => !run.delay);
-    if (runs.length < 2) {
-        return <p className="perf-status">These results have only one type of sources.</p>;
-    }
-    const [ base, ...others ] = runs;
-    return others.map(other => <SourceTable key={other.sources} base={base} other={other}/>);
-}
-
-function SourceTable({ base, other }) {
-    const time = METRICS[0];
-    const value = template => bounded(time, template.time);
-    const rows = base.engines.map(engine => {
-        const otherEngine = other.engines.find(e => e.name === engine.name);
-        const answered = e => (e ? Object.values(e.templates).filter(complete).length : null);
-        const shared = otherEngine ? Object.keys(engine.templates).filter(q => complete(engine.templates[q]) && complete(otherEngine.templates[q])) : [];
-        const sum = (e, values) => values.reduce((total, q) => total + value(e.templates[q]), 0);
-        return {
-            engine,
-            answered: [ answered(engine), answered(otherEngine) ],
-            shared: shared.length,
-            means: shared.length > 0 ? [ geomean(shared.map(q => value(engine.templates[q]))), geomean(shared.map(q => value(otherEngine.templates[q]))) ] : null,
-            totals: shared.length > 0 ? [ sum(engine, shared), sum(otherEngine, shared) ] : null,
-            faster: shared.filter(q => value(otherEngine.templates[q]) < value(engine.templates[q]) * 0.9).length,
-        };
-    });
-    const style = engine => engineStyle(engine.name, null);
-    return (
-        <div className="perf">
-            <p className="perf-caption">
-                {`Each engine over ${other.sourcesLabel} sources instead of ${base.sourcesLabel} sources, without delay.
-                The mean (geometric) and total time cover the queries that the engine answered over both.`}
-            </p>
-            <div className="table-wrapper">
-                <table className="perf-engines">
-                    <thead>
-                        <tr>
-                            <th scope="col">Engine</th>
-                            <th scope="col" title="Queries without timeouts or errors, and with the expected number of results">Answered</th>
-                            <th scope="col">Mean time</th>
-                            <th scope="col">Total time</th>
-                            <th scope="col" title={`Queries that take at least 10% less time over ${other.sourcesLabel}`}>Faster over {other.sourcesLabel}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {rows.map(row => (
-                            <tr key={row.engine.name}>
-                                <th scope="row"><EngineName engine={row.engine} style={style(row.engine)}/></th>
-                                <td>{row.answered[1] === null ? '–' : `${row.answered[0]} → ${row.answered[1]}`}</td>
-                                <td>
-                                    {row.means ? (
-                                        <>{formatTime(row.means[0])} → {formatTime(row.means[1])} <span className="perf-muted">{format(row.means[1] / row.means[0], 2)}×</span></>
-                                    ) : '–'}
-                                </td>
-                                <td>{row.totals ? `${formatTime(row.totals[0])} → ${formatTime(row.totals[1])}` : '–'}</td>
-                                <td>{row.means ? `${row.faster} of ${row.shared}` : '–'}</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
         </div>
     );
 }

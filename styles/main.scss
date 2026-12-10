@@ -1544,17 +1544,3 @@ table.perf-grouped {
         color: #52514e;
     }
 }
-
-.perf-plot {
-    .perf-crosshair {
-        stroke: #b4b2a9;
-        stroke-width: 1;
-    }
-    .perf-band {
-        fill: transparent;
-        outline: none;
-    }
-    .perf-band:focus {
-        fill: rgba(0, 0, 0, 0.03);
-    }
-}

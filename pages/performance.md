@@ -52,38 +52,30 @@ On the Web, sources are elsewhere, and each request takes at least one round tri
 That is why we add a delay of 100, 50 or 20 ms per round trip between the engines and the Oxigraph sources,
 which is about the delay to a source across an ocean, on the same continent, and in the same region.
 The results below start with a delay of 100 ms.
+As SPARQL endpoints differ in how fast they answer the many small queries of a federation engine,
+we also run all engines without delay over [QLever](https://github.com/ad-freiburg/qlever/) instead of [Oxigraph](https://github.com/oxigraph/oxigraph) sources.
 
 <federated-performance>
 </federated-performance>
 
-### Network delay
-
-The more requests an engine has to wait for one after the other, the more it slows down as the delay to the sources grows.
-
-<federated-performance view="delays">
-</federated-performance>
-
-### Oxigraph or QLever sources
-
-SPARQL endpoints differ in how fast they answer the many small queries of a federation engine.
-That is why we also run all engines over [QLever](https://github.com/ad-freiburg/qlever/) endpoints instead of [Oxigraph](https://github.com/oxigraph/oxigraph) endpoints.
-
-<federated-performance view="sources">
-</federated-performance>
-
 ### Setup
 
-- The [LargeRDFBench](https://github.com/dice-group/LargeRDFBench) datasets, and its 23 queries S1 to S14 and C1 to C9.
-- Each source is an Oxigraph endpoint in read-only mode, or a QLever endpoint without its result cache.
-- FedX runs with its default configuration, behind a minimal SPARQL endpoint.
+- The [LargeRDFBench](https://github.com/dice-group/LargeRDFBench) datasets, with 165 million triples, and its 23 queries S1 to S14 and C1 to C9.
+- Each source is an Oxigraph (v0.5.13) endpoint in read-only mode, or a QLever (v0.7.0) endpoint without its result cache.
+- Comunica runs from its development version, which includes federation improvements that are not released yet.
+- FedX (RDF4J v6.1.0) runs with its default configuration, behind a minimal SPARQL endpoint.
 - Before each query, all engines clear their caches, so that no query benefits from an earlier one.
 - The VoID descriptions are generated with SPARQL aggregate queries over each source, with the same statistics as the descriptions of Comunica's own SPARQL endpoint with `--emitVoid`.
 - The delays are added with [Toxiproxy](https://github.com/Shopify/toxiproxy): half of the round trip in each direction, with a jitter of 10%.
 
+C7 has 134 results over Oxigraph and 92 over QLever, which merges literals with the same value and different datatypes, instead of the 112 of the LargeRDFBench results, which were obtained over other copies of the data.
+Over QLever, FedX is slow on some queries, as QLever reads all triples of a predicate for the `VALUES` clauses with `UNDEF` that FedX sends for its bound joins.
+
 Each engine and each source runs in its own Docker container, limited to one CPU core.
 Each query is executed three times after one warm-up round, and times out after 300 seconds.
-<!-- TODO: the machine and the date of the full run -->
-These experiments are [fully reproducible](https://github.com/comunica/experiments-federated/tree/master/experiments/largerdfbench).
+<!-- TODO: the machine of the run -->
+These experiments were last executed in December 2026,
+and are [fully reproducible](https://github.com/comunica/experiments-federated/tree/master/experiments/largerdfbench).
 
 ## Centralized performance
 
