@@ -10,15 +10,18 @@ That is why we keep a close eye to it through continuous performance tracking an
 
 To keep track of the evolution of Comunica's performance,
 we enable continuous performance tracking into our continuous integration.
-For various benchmarks, we can observe the evolution of execution times across our commit history.
+For various benchmarks, we can observe the evolution of execution times across our commit history,
+together with the number of HTTP requests, the time to load datasets in memory, and the sizes of the browser bundles.
 This allows us to easily identify which changes have a positive or negative impact on performance.
 
 For considering the performance for different aspects, we have included the following benchmarks:
 
 - WatDiv (in-memory)
 - WatDiv (TPF)
-- Berlin SPARQL Benchmark (in-memory)
+- Berlin SPARQL Benchmark (in-memory), with 1 000 and with 10 000 products
 - Berlin SPARQL Benchmark (TPF)
+- LDBC Social Network Benchmark, Interactive and Business Intelligence workloads (in-memory)
+- LargeRDFBench (federated): a sample of its 9 datasets, each in its own SPARQL endpoint, with source selection through COUNT queries, ASK queries, or VoID descriptions
 - Custom web queries: manually crafted queries to test for specific edge cases over the live Web
 
 This allows us to inspect performance as follows:
@@ -61,21 +64,28 @@ which is about the delay to a source across an ocean, on the same continent, and
 
 ### Setup
 
-- The [LargeRDFBench](https://github.com/dice-group/LargeRDFBench) datasets, with 165 million triples, and its 23 queries S1 to S14 and C1 to C9.
-- Each source is an Oxigraph (v0.5.13) endpoint in read-only mode, or a QLever (v0.7.0) endpoint without its result cache.
-- Comunica runs from its development version, which includes federation improvements that are not released yet.
-- FedX (RDF4J v6.1.0) runs with its default configuration, behind a minimal SPARQL endpoint.
-- Before each query, all engines clear their caches, so that no query benefits from an earlier one.
-- The VoID descriptions are generated with SPARQL aggregate queries over each source, with the same statistics as the descriptions of Comunica's own SPARQL endpoint with `--emitVoid`.
-- The delays are added with [Toxiproxy](https://github.com/Shopify/toxiproxy): half of the round trip in each direction, with a jitter of 10%.
+The following federation engines were compared:
+
+- [Comunica](https://github.com/comunica/comunica/tree/master/engines/query-sparql#readme) (`@comunica/query-sparql` v5.6.0), in the four configurations above.
+- [FedX](https://rdf4j.org/documentation/programming/federation/) (RDF4J v6.1.0): A Java-based federation engine, with its default configuration, behind a minimal SPARQL endpoint.
+
+The following engines were used as federation members, each with one of the 9 datasets of 165 million triples in total:
+
+- [QLever](https://github.com/ad-freiburg/qlever/) (v0.7.0): A C++-based engine, without its result cache.
+- [Oxigraph](https://github.com/oxigraph/oxigraph) (v0.5.13): A Rust-based engine, with its RocksDB-based store on disk in read-only mode.
+
+The queries are the 23 queries S1 to S14 and C1 to C9 of LargeRDFBench.
+Before each query, all engines clear their caches, so that no query benefits from an earlier one.
+The VoID descriptions are generated with SPARQL aggregate queries over each source, with the same statistics as the descriptions of Comunica's own SPARQL endpoint with `--emitVoid`.
+The delays are added with [Toxiproxy](https://github.com/Shopify/toxiproxy): half of the round trip in each direction, with a jitter of 10%.
 
 C7 has 134 results over Oxigraph and 92 over QLever, which merges literals with the same value and different datatypes, instead of the 112 of the LargeRDFBench results, which were obtained over other copies of the data.
 Over QLever, FedX is slow on some queries, as QLever reads all triples of a predicate for the `VALUES` clauses with `UNDEF` that FedX sends for its bound joins,
 so that its times hardly depend on the delay, and queries close to the timeout fail at some delays and not at others.
 
-Each engine and each source runs in its own Docker container, limited to one CPU core.
-Each query is executed three times after one warm-up round, and times out after 300 seconds.
-<!-- TODO: the machine of the run -->
+Each federation engine and each federation member runs in its own Docker container, limited to one CPU core,
+on a machine with 128 GB of memory and a 24-core 2.40 GHz CPU.
+Every query times out after 300 seconds, and is executed three times after one warm-up round.
 These experiments were last executed in December 2026,
 and are [fully reproducible](https://github.com/comunica/experiments-federated/tree/master/experiments/largerdfbench).
 
