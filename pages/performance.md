@@ -42,18 +42,19 @@ and compare Comunica to the [federation engine of RDF4J](https://rdf4j.org/docum
 Comunica is included in four configurations,
 which differ in how they select the sources of each triple pattern and estimate its cardinality:
 
-- **COUNT**: the default configuration, which sends COUNT queries to the sources.
-- **ASK**: without COUNT queries, which only checks with ASK queries which sources have results, and orders joins with heuristics.
-- **COUNT + VoID** and **ASK + VoID**: the same, over [VoID descriptions](https://www.w3.org/TR/void/) of the sources,
-  which give the cardinality of most patterns without sending queries to the sources.
+- **COUNT + VoID**: the default configuration, which takes cardinalities from [VoID descriptions](https://www.w3.org/TR/void/) of the sources,
+  and only sends COUNT queries to the sources for the patterns that these do not cover.
+- **COUNT**: the same default configuration over sources without VoID descriptions, which sends COUNT queries to the sources.
+- **ASK** and **ASK + VoID**: without COUNT queries, which only checks with ASK queries which sources have results,
+  and orders joins with heuristics, or with the cardinalities of the VoID descriptions.
 
+The results below start with the engines over [QLever](https://github.com/ad-freiburg/qlever/) sources,
+followed by [Oxigraph](https://github.com/oxigraph/oxigraph) sources,
+as SPARQL endpoints differ in how fast they answer the many small queries of a federation engine.
 The engines and the sources run on one machine, where a request takes less than a millisecond.
 On the Web, sources are elsewhere, and each request takes at least one round trip more.
-That is why we add a delay of 100, 50 or 20 ms per round trip between the engines and the Oxigraph sources,
+That is why we also add a delay of 100, 50 or 20 ms per round trip between the engines and the Oxigraph sources,
 which is about the delay to a source across an ocean, on the same continent, and in the same region.
-The results below start with a delay of 100 ms.
-As SPARQL endpoints differ in how fast they answer the many small queries of a federation engine,
-we also run all engines without delay over [QLever](https://github.com/ad-freiburg/qlever/) instead of [Oxigraph](https://github.com/oxigraph/oxigraph) sources.
 
 <federated-performance>
 </federated-performance>
@@ -67,6 +68,7 @@ we also run all engines without delay over [QLever](https://github.com/ad-freibu
 - Before each query, all engines clear their caches, so that no query benefits from an earlier one.
 - The VoID descriptions are generated with SPARQL aggregate queries over each source, with the same statistics as the descriptions of Comunica's own SPARQL endpoint with `--emitVoid`.
 - The delays are added with [Toxiproxy](https://github.com/Shopify/toxiproxy): half of the round trip in each direction, with a jitter of 10%.
+  A proxy in front of it counts the data transferred, which is therefore only measured with a delay.
 
 C7 has 134 results over Oxigraph and 92 over QLever, which merges literals with the same value and different datatypes, instead of the 112 of the LargeRDFBench results, which were obtained over other copies of the data.
 Over QLever, FedX is slow on some queries, as QLever reads all triples of a predicate for the `VALUES` clauses with `UNDEF` that FedX sends for its bound joins.

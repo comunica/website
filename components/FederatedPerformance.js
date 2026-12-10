@@ -215,14 +215,17 @@ function Segmented({ label, options, value, onChange }) {
     return (
         <div className="perf-segmented" role="group" aria-label={label}>
             {options.map(option => (
-                <button key={option.id} type="button" aria-pressed={option.id === value} onClick={() => onChange(option.id)}>{option.label}</button>
+                <button key={option.id} type="button" aria-pressed={option.id === value} disabled={option.disabled} title={option.title}
+                    onClick={() => onChange(option.id)}>{option.label}</button>
             ))}
         </div>
     );
 }
 
-function MetricToggle({ metrics, metric, setMetric }) {
-    return metrics.length > 1 && <Segmented label="Metric" options={metrics} value={metric.id} onChange={setMetric}/>;
+// The metrics that the current run did not measure, such as the data transferred without a delay, are disabled.
+function MetricToggle({ metrics, available, metric, setMetric }) {
+    const options = metrics.map(m => available.includes(m) ? m : { ...m, disabled: true, title: `The ${m.noun} was not measured for this run` });
+    return metrics.length > 1 && <Segmented label="Metric" options={options} value={metric.id} onChange={setMetric}/>;
 }
 
 function Marker({ shape, color, hollow, size = 5, x = 0, y = 0 }) {
@@ -270,6 +273,10 @@ function Best({ value, children }) {
     return value ? <strong className="perf-best">{children}</strong> : children;
 }
 
+function DefaultTag() {
+    return <span className="perf-tag" title="The default configuration of Comunica">default</span>;
+}
+
 function EngineName({ engine, style, selected, select, isReference }) {
     if (isReference || !select) {
         return <span className="perf-engine"><Swatch shape={style.shape} color={style.color}/>{engine.label}</span>;
@@ -293,9 +300,10 @@ function QueryResults({ data }) {
     const runs = data.runs.filter(run => run.sources === current).sort((a, b) => b.delay - a.delay);
     const run = runs.find(r => r.delay === delays[current]) ?? runs[0];
     const metrics = useMemo(() => metricsOf(data.runs), [ data ]);
-    const metric = metrics.find(m => m.id === metricId) ?? METRICS[0];
+    const available = useMemo(() => metricsOf([ run ]), [ run ]);
+    // The chosen metric is kept for the runs that measured it, and the time is shown for the others.
+    const metric = available.find(m => m.id === metricId) ?? METRICS[0];
     const analysis = useMemo(() => analyze(run, data.reference, metric), [ run, data.reference, metric ]);
-    const missing = metricsOf([ run ]).includes(metric) ? null : `The ${metric.noun} was not measured for this run.`;
     const style = engine => engineStyle(engine.name, selected);
 
     return (
@@ -309,18 +317,14 @@ function QueryResults({ data }) {
                     <Segmented label="Round-trip delay to the sources" value={run.delay} onChange={delay => setDelays({ ...delays, [current]: delay })}
                         options={runs.map(r => ({ id: r.delay, label: delayLabel(r.delay) }))}/>
                 )}
-                <MetricToggle metrics={metrics} metric={metric} setMetric={setMetric}/>
+                <MetricToggle metrics={metrics} available={available} metric={metric} setMetric={setMetric}/>
             </div>
 
             <p className="perf-caption">{describeRun(data, run, analysis, metric)}</p>
 
-            {missing ? <p className="perf-status">{missing}</p> : (
-                <>
-                    <EngineTable analysis={analysis} metric={metric} selected={selected} select={setSelected} style={style}/>
-                    <Legend engines={analysis.engines} style={style}/>
-                    <DotPlot analysis={analysis} metric={metric} style={style}/>
-                </>
-            )}
+            <EngineTable analysis={analysis} metric={metric} selected={selected} select={setSelected} style={style} defaultEngine={data.defaultEngine}/>
+            <Legend engines={analysis.engines} style={style}/>
+            <DotPlot analysis={analysis} metric={metric} style={style}/>
 
             <button type="button" className="perf-toggle" aria-expanded={showTable} onClick={() => setShowTable(!showTable)}>
                 {showTable ? 'Hide the values per query' : 'Show the values per query as a table'}
@@ -370,7 +374,7 @@ function SetupNote({ data, run }) {
     return <p className="perf-muted perf-footnote">{`${parts.join(', ')}${last}.`}</p>;
 }
 
-function EngineTable({ analysis, metric, selected, select, style }) {
+function EngineTable({ analysis, metric, selected, select, style, defaultEngine }) {
     const lower = (a, b) => a < b;
     const { rows, ref } = analysis;
     const bestAnswered = best(rows.map(row => row.answered), (a, b) => a > b);
@@ -396,6 +400,7 @@ function EngineTable({ analysis, metric, selected, select, style }) {
                             <tr key={engine.name} className={engine.name === selected ? 'perf-selected' : isReference ? 'perf-reference' : undefined}>
                                 <th scope="row">
                                     <EngineName engine={engine} style={style(engine)} selected={selected} select={select} isReference={isReference}/>
+                                    {engine.name === defaultEngine && <DefaultTag/>}
                                 </th>
                                 <td><Best value={row.answered === bestAnswered}>{row.answered} of {analysis.queries.length}</Best></td>
                                 <td>{row.mean === null ? '–' : <Best value={row.mean === bestMean}>{formatValue(metric, row.mean)}</Best>}</td>

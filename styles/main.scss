@@ -1544,3 +1544,20 @@ table.perf-grouped {
         color: #52514e;
     }
 }
+
+.perf-tag {
+    margin-left: 0.4rem;
+    padding: 0 0.35rem;
+    border: 1px solid $color-comunica-red;
+    border-radius: 3px;
+    color: $color-comunica-red;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+// Metrics that the current run did not measure
+.perf-segmented button:disabled {
+    background: #fff;
+    color: #8f8e88;
+    cursor: not-allowed;
+}
