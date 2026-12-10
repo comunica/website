@@ -53,7 +53,7 @@ followed by [Oxigraph](https://github.com/oxigraph/oxigraph) endpoints,
 as SPARQL endpoints differ in how fast they answer the many small queries of a federation engine.
 The engines and the sources run on one machine, where a request takes less than a millisecond.
 On the Web, sources are elsewhere, and each request takes at least one round trip more.
-That is why we also add a delay of 100, 50 or 20 ms per round trip between the engines and the Oxigraph sources,
+That is why we also add a delay of 100, 50 or 20 ms per round trip between the engines and the sources,
 which is about the delay to a source across an ocean, on the same continent, and in the same region.
 
 <federated-performance>
@@ -70,7 +70,8 @@ which is about the delay to a source across an ocean, on the same continent, and
 - The delays are added with [Toxiproxy](https://github.com/Shopify/toxiproxy): half of the round trip in each direction, with a jitter of 10%.
 
 C7 has 134 results over Oxigraph and 92 over QLever, which merges literals with the same value and different datatypes, instead of the 112 of the LargeRDFBench results, which were obtained over other copies of the data.
-Over QLever, FedX is slow on some queries, as QLever reads all triples of a predicate for the `VALUES` clauses with `UNDEF` that FedX sends for its bound joins.
+Over QLever, FedX is slow on some queries, as QLever reads all triples of a predicate for the `VALUES` clauses with `UNDEF` that FedX sends for its bound joins,
+so that its times hardly depend on the delay, and queries close to the timeout fail at some delays and not at others.
 
 Each engine and each source runs in its own Docker container, limited to one CPU core.
 Each query is executed three times after one warm-up round, and times out after 300 seconds.
