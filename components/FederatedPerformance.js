@@ -284,7 +284,7 @@ function QueryResults({ data }) {
                 <Segmented label="Metric" options={METRICS} value={metric.id} onChange={setMetric}/>
             </div>
 
-            <p className="perf-caption">{describeRun(data, run, analysis, metric)}</p>
+            <p className="perf-caption">{describeRun(data, run, analysis)}</p>
 
             <EngineTable analysis={analysis} metric={metric} selected={selected} select={setSelected} style={style}/>
             <Legend engines={analysis.engines} style={style}/>
@@ -299,20 +299,16 @@ function QueryResults({ data }) {
     );
 }
 
-function describeRun(data, run, analysis, metric) {
+function describeRun(data, run, analysis) {
     const dataset = data.dataset ?? {};
     const setup = data.setup ?? {};
-    const size = dataset.triples ? `${formatTriples(dataset.triples)} in ` : '';
-    const delay = run.delay ? `, with a round-trip delay of ${run.delay} ms to the sources` : '';
-    const parts = [ `${data.experiment}${dataset.sample ? ' (CI sample)' : ''}, ${size}${dataset.sources} ${run.sourcesLabel} sources${delay}: ${analysis.queries.length} queries.` ];
-    if (setup.replication) {
-        const warmup = setup.warmupRounds ?? 0;
-        parts.push(`Each query was executed ${setup.replication} times after ${warmup} warm-up round${warmup === 1 ? '' : 's'}, and the values are the ${setup.aggregate ?? 'median'}s.`);
-    }
-    parts.push(`Mean (geometric) and Total cover the ${analysis.common.length} queries that every engine answered.`);
-    // Such as how a metric was measured, when that differs from the others
-    if (setup.metricNotes?.[metric.id]) {
-        parts.push(setup.metricNotes[metric.id]);
+    const size = dataset.triples ? ` (${formatTriples(dataset.triples)})` : '';
+    const delay = run.delay ? `${run.delay} ms delay` : 'no delay';
+    const warmup = setup.warmupRounds ?? 0;
+    const executions = setup.replication ? `, each executed ${setup.replication} times after ${warmup} warm-up round${warmup === 1 ? '' : 's'}` : '';
+    const parts = [ `${data.experiment}${dataset.sample ? ' (CI sample)' : ''}, ${dataset.sources} ${run.sourcesLabel} sources${size}, ${delay}: ${analysis.queries.length} queries${executions}.` ];
+    if (analysis.common.length < analysis.queries.length) {
+        parts.push(`Means and totals cover the ${analysis.common.length} queries that every engine answered.`);
     }
     return parts.join(' ');
 }
