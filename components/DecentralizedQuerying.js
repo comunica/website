@@ -12,6 +12,9 @@ const APP_RIGHT = APP.x + APP.width;
 const BADGE = { x: 136.5, y: CENTER - 26, size: 52 };
 const BADGE_RIGHT = BADGE.x + BADGE.size;
 const STREAM_PATH = `M${BADGE.x} ${CENTER}H${APP_RIGHT}`;
+const QUERY_PATH = `M${APP_RIGHT} ${CENTER}H${BADGE.x}`;
+// Comunica only starts querying sources once the app's query has reached it.
+const QUERY_DELAY = 0.6;
 const RESULT_ROWS = [62, 48, 56, 40];
 const RESULT_INCREMENTS = [2, 1, 3, 1, 2, 2, 1, 3];
 
@@ -154,12 +157,14 @@ function Sprite() {
   );
 }
 
-// The app and Comunica share one process: results stream from Comunica into the app as they are produced.
+// The app and Comunica share one process: the app sends a query, and results stream back as they are produced.
 function Process({ cycle, play, results }) {
   const hold = cycle - 0.5;
   const arrivals = results.map(time => time + STREAM);
   const counts = arrivals.map((_, k) => RESULT_INCREMENTS.slice(0, k + 1).reduce((sum, value) => sum + value, 0));
-  const badge = play('badge', windowFrames(cycle, results.map(time => [time - RAMP, time]), 'transform:scale(1.06)', 'transform:scale(1)'));
+  const pulses = [[STREAM - RAMP, STREAM], ...results.map(time => [time - RAMP, time])];
+  const badge = play('badge', windowFrames(cycle, pulses, 'transform:scale(1.06)', 'transform:scale(1)'));
+  const linkX = (APP_RIGHT + BADGE.x) / 2;
   return (
     <g>
       <g className="dq-process">
@@ -167,6 +172,8 @@ function Process({ cycle, play, results }) {
         <text x={PROCESS.x + 1} y={PROCESS.y - 7}>in your app’s process</text>
       </g>
       <path className="dq-route" d={STREAM_PATH} />
+      <text className="dq-link-label" x={linkX} y={CENTER - 7} textAnchor="middle">query</text>
+      <text className="dq-link-label" x={linkX} y={CENTER + 14} textAnchor="middle">results</text>
       <rect className="dq-node" x={APP.x} y={APP.y} width={APP.width} height={APP.height} rx="8" />
       <use className="dq-icon" href="#dq-app" x={APP.x + 8} y={APP.y + 8} width="14" height="14" />
       <text x={APP.x + 27} y={APP.y + 19}>App</text>
@@ -199,6 +206,7 @@ function Process({ cycle, play, results }) {
         <use href="#dq-logo" x={BADGE.x + 11} y={BADGE.y + 11} width={BADGE.size - 22} height={BADGE.size - 22} />
       </g>
       <text x={BADGE.x + BADGE.size / 2} y={BADGE.y + BADGE.size + 18} textAnchor="middle">Comunica</text>
+      <circle className="dq-dot dq-dot-query" r="3" style={{ offsetPath: `path('${QUERY_PATH}')`, ...play('query', streamFrames(cycle, 0)) }} />
       {results.map((time, k) => (
         <circle key={k} className="dq-dot" r="3" style={{ offsetPath: `path('${STREAM_PATH}')`, ...play(`result-${k}`, streamFrames(cycle, time)) }} />
       ))}
@@ -335,8 +343,24 @@ function Diagram({ id, cycle, icon, marker = 'check', nodeWidth = NODE_WIDTH, so
   );
 }
 
+// Delays a diagram's timeline until the app's query has reached Comunica.
+function afterQuery({ cycle, sources, links = [], ...config }) {
+  const shift = t => ({ start: t.start + QUERY_DELAY, arrive: t.arrive + QUERY_DELAY, leave: t.leave + QUERY_DELAY, end: t.end + QUERY_DELAY });
+  return {
+    ...config,
+    cycle: cycle + QUERY_DELAY,
+    sources: sources.map(source => ({
+      ...source,
+      trips: source.trips.map(shift),
+      probes: source.probes && source.probes.map(shift),
+      discovered: source.discovered && source.discovered + QUERY_DELAY,
+    })),
+    links: links.map(link => ({ ...link, at: link.at + QUERY_DELAY })),
+  };
+}
+
 // A file is downloaded once, while other sources may need several requests, possibly in parallel.
-const SOURCES = {
+const SOURCES = afterQuery({
   id: 'dq-sources',
   cycle: 8.5,
   sources: [
@@ -346,11 +370,11 @@ const SOURCES = {
     { y: 150, icon: 'file', label: 'Turtle / JSON-LD', trips: [trip(0.1, 0.7, 0.6)] },
     { y: 186, icon: 'memory', label: 'In-memory store', trips: [trip(0.5, 0.3, 0.05), trip(1.5, 0.3, 0.05), trip(3, 0.3, 0.05), trip(4.2, 0.3, 0.05)] },
   ],
-};
+});
 
 // Source selection probes every endpoint first, then the remaining ones get the subqueries the plan needs.
 const probes = index => [trip(index * 0.08, 0.4, 0.05), trip(0.3 + index * 0.08, 0.4, 0.05)];
-const FEDERATION = {
+const FEDERATION = afterQuery({
   id: 'dq-federation',
   cycle: 9,
   icon: 'db',
@@ -360,9 +384,9 @@ const FEDERATION = {
     { y: 132, label: 'Archive · SPARQL', probes: probes(2), trips: [trip(1.8, 0.7, 0.25), trip(3.6, 0.7, 0.25)] },
     { y: 168, label: 'Census · SPARQL', probes: probes(3), trips: [], pruned: true },
   ],
-};
+});
 
-const SOLID = {
+const SOLID = afterQuery({
   id: 'dq-solid',
   cycle: 8,
   icon: 'pod',
@@ -372,10 +396,10 @@ const SOLID = {
     { y: 114, label: 'Bob’s pod', trips: [trip(0), trip(1.8), trip(3.6)] },
     { y: 158, label: 'Carol’s pod', trips: [trip(0.3), trip(2.6)] },
   ],
-};
+});
 
 // Comunica fetches every document itself; the links it finds in them reveal the next documents.
-const TRAVERSAL = {
+const TRAVERSAL = afterQuery({
   id: 'dq-traversal',
   cycle: 8.5,
   icon: 'doc',
@@ -387,7 +411,7 @@ const TRAVERSAL = {
     { y: 170, label: 'acme/team', discovered: 1.75, trips: [trip(2.0)] },
   ],
   links: [{ from: 0, to: 1, at: 1.75 }, { from: 0, to: 3, at: 1.75 }, { from: 1, to: 2, at: 3.5 }],
-};
+});
 
 const PANELS = [
   {
@@ -395,7 +419,7 @@ const PANELS = [
     tab: 'Any source',
     title: 'Any mix of sources',
     text: 'Combine SPARQL endpoints, Solid pods, Linked Data Fragments, RDF files, and in-memory stores in one query. Comunica detects what each source supports, and sends it as many requests as the query plan needs.',
-    label: 'Comunica runs inside an app, sends a different number of requests to a SPARQL endpoint, a Solid pod, a TPF interface, an RDF file, and an in-memory store, and streams results into the app as data comes back.',
+    label: 'An app sends a query to Comunica in the same process. Comunica sends a different number of requests to a SPARQL endpoint, a Solid pod, a TPF interface, an RDF file, and an in-memory store, and streams results into the app as data comes back.',
     link: '/docs/query/advanced/source_types/',
     linkText: 'Supported source types',
     config: SOURCES,
@@ -405,7 +429,7 @@ const PANELS = [
     tab: 'Federation',
     title: 'Federation across organizations',
     text: 'When data is published by different organizations, Comunica skips the endpoints that cannot contribute, sends the others the subqueries that the plan needs, and joins the results as they stream in.',
-    label: 'Comunica runs inside an app, probes four SPARQL endpoints, skips one that cannot contribute, sends one or more subqueries to the other three, and streams results into the app.',
+    label: 'An app sends a query to Comunica in the same process. Comunica probes four SPARQL endpoints, skips one that cannot contribute, sends one or more subqueries to the other three, and streams results into the app.',
     link: '/docs/query/advanced/federation/',
     linkText: 'Federated querying',
     config: FEDERATION,
@@ -415,7 +439,7 @@ const PANELS = [
     tab: 'Solid',
     title: 'Personal data in Solid pods',
     text: 'Personal data stays in each person’s pod, under their own access control. Comunica fetches the documents it needs from each pod on behalf of an authenticated user.',
-    label: 'Comunica runs inside an app, fetches several documents from each of three Solid pods with authenticated access, and streams results into the app.',
+    label: 'An app sends a query to Comunica in the same process. Comunica fetches several documents from each of three Solid pods with authenticated access, and streams results into the app.',
     link: '/docs/query/advanced/solid/',
     linkText: 'Querying Solid pods',
     config: SOLID,
@@ -425,7 +449,7 @@ const PANELS = [
     tab: 'Link traversal',
     title: 'Link traversal',
     text: 'When you don’t know upfront where the data lives, Comunica follows the links in the documents it fetches, and discovers more relevant documents during query execution.',
-    label: 'Comunica runs inside an app, fetches one document, follows its links to discover and fetch three more, and streams results into the app.',
+    label: 'An app sends a query to Comunica in the same process. Comunica fetches one document, follows its links to discover and fetch three more, and streams results into the app.',
     link: '/research/link_traversal/',
     linkText: 'Link traversal research',
     config: TRAVERSAL,
