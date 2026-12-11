@@ -36,28 +36,22 @@ These results can be inspected in [more close detail](https://github.com/comunic
 
 ## Federated performance
 
-Comunica in the first place aims to query over decentralized Knowledge Graphs,
-such as a federation of SPARQL endpoints that each hold a part of the data.
-To see how it performs in that setting,
-we run the [LargeRDFBench benchmark](https://github.com/dice-group/LargeRDFBench) over its 9 datasets, each in its own SPARQL endpoint,
-and compare Comunica to the [federation engine of RDF4J](https://rdf4j.org/documentation/programming/federation/) (FedX).
+A primary goal of Comunica is to query over decentralized Knowledge Graphs,
+which includes SPARQL federated query execution, e.g. over SPARQL endpoints.
+To see how it performs in such cases,
+we run the [LargeRDFBench benchmark](https://github.com/dice-group/LargeRDFBench), which consists of 9 datasets, each exposed as a SPARQL endpoint.
+We compare different variants of Comunica to the [federation engine of RDF4J](https://rdf4j.org/documentation/programming/federation/) (FedX).
 
-Comunica is included in four configurations,
-which differ in how they select the sources of each triple pattern and estimate its cardinality:
+For Comunica, we compare the following configurations:
 
-- **COUNT + VoID**: the default configuration, which comes first in the results, and takes cardinalities from [VoID descriptions](https://www.w3.org/TR/void/) of the sources,
-  and only sends COUNT queries to the sources for the patterns that these do not cover.
-- **COUNT**: the same default configuration over sources without VoID descriptions, which sends COUNT queries to the sources.
-- **ASK** and **ASK + VoID**: without COUNT queries, which only checks with ASK queries which sources have results,
-  and orders joins with heuristics, or with the cardinalities of the VoID descriptions.
+- **COUNT + VoID**: (Comunica's default configuration) takes cardinalities from [VoID descriptions](https://www.w3.org/TR/void/) of the sources,
+  and only sends COUNT queries to the sources when the cardinalities can't be derived from VoID.
+- **COUNT**: the same default configuration over sources without VoID descriptions.
+- **ASK + VoID**: instead of COUNT queries, ASK queries are sent for source pruning.
+- **ASK**: the same as above, but without VoID in sources.
 
-The results below start with [QLever](https://github.com/ad-freiburg/qlever/) endpoints as federation members,
-followed by [Oxigraph](https://github.com/oxigraph/oxigraph) endpoints,
-as SPARQL endpoints differ in how fast they answer the many small queries of a federation engine.
-The engines and the sources run on one machine, where a request takes less than a millisecond.
-On the Web, sources are elsewhere, and each request takes at least one round trip more.
-That is why we also add a delay of 100, 50 or 20 ms per round trip between the engines and the sources,
-which is about the delay to a source across an ocean, on the same continent, and in the same region.
+Our experiment compares both [QLever](https://github.com/ad-freiburg/qlever/) and [Oxigraph](https://github.com/oxigraph/oxigraph) as endpoints for the federation members.
+To simulate a realistic "public Web" environment, the experiment is repeated for different round trip delays: 100ms (transatlantic), 50ms (continental), 20ms (regional), 0ms (local).
 
 <federated-performance>
 </federated-performance>
@@ -67,21 +61,12 @@ which is about the delay to a source across an ocean, on the same continent, and
 The following federation engines were compared:
 
 - [Comunica](https://github.com/comunica/comunica/tree/master/engines/query-sparql#readme) (`@comunica/query-sparql` v5.6.0), in the four configurations above.
-- [FedX](https://rdf4j.org/documentation/programming/federation/) (RDF4J v6.1.0): A Java-based federation engine, with its default configuration, behind a minimal SPARQL endpoint.
+- [FedX](https://rdf4j.org/documentation/programming/federation/) (RDF4J v6.1.0): A Java-based federation engine.
 
 The following engines were used as federation members, each with one of the 9 datasets of 165 million triples in total:
 
-- [QLever](https://github.com/ad-freiburg/qlever/) (v0.7.0): A C++-based engine, without its result cache.
+- [QLever](https://github.com/ad-freiburg/qlever/) (v0.7.0): A C++-based engine.
 - [Oxigraph](https://github.com/oxigraph/oxigraph) (v0.5.13): A Rust-based engine, with its RocksDB-based store on disk in read-only mode.
-
-The queries are the 23 queries S1 to S14 and C1 to C9 of LargeRDFBench.
-Before each query, all engines clear their caches, so that no query benefits from an earlier one.
-The VoID descriptions are generated with SPARQL aggregate queries over each source, with the same statistics as the descriptions of Comunica's own SPARQL endpoint with `--emitVoid`.
-The delays are added with [Toxiproxy](https://github.com/Shopify/toxiproxy): half of the round trip in each direction, with a jitter of 10%.
-
-C7 has 134 results over Oxigraph and 92 over QLever, which merges literals with the same value and different datatypes, instead of the 112 of the LargeRDFBench results, which were obtained over other copies of the data.
-Over QLever, FedX is slow on some queries, as QLever reads all triples of a predicate for the `VALUES` clauses with `UNDEF` that FedX sends for its bound joins,
-so that its times hardly depend on the delay, and queries close to the timeout fail at some delays and not at others.
 
 Each federation engine and each federation member runs in its own Docker container, limited to one CPU core,
 on a machine with 128 GB of memory and a 24-core 2.40 GHz CPU.
