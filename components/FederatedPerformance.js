@@ -48,10 +48,6 @@ function formatLogTick(metric, value) {
     return value < 1000 ? `${Number(value.toPrecision(1))} ms` : `${format(value / 1000, 0)} s`;
 }
 
-function formatTriples(triples) {
-    return triples >= 1e6 ? `${format(triples / 1e6, triples < 1e7 ? 1 : 0)}M triples` : `${format(triples / 1e3, 0)}K triples`;
-}
-
 function delayLabel(delay) {
     return delay ? `${delay} ms` : 'No delay';
 }
@@ -284,7 +280,7 @@ function QueryResults({ data }) {
                 <Segmented label="Metric" options={METRICS} value={metric.id} onChange={setMetric}/>
             </div>
 
-            <p className="perf-caption">{describeRun(data, run, analysis)}</p>
+            <p className="perf-caption">{describeRun(data, analysis)}</p>
 
             <EngineTable analysis={analysis} metric={metric} selected={selected} select={setSelected} style={style}/>
             <Legend engines={analysis.engines} style={style}/>
@@ -294,41 +290,19 @@ function QueryResults({ data }) {
                 {showTable ? 'Hide the values per query' : 'Show the values per query as a table'}
             </button>
             {showTable && <ValueTable analysis={analysis}/>}
-            <SetupNote data={data} run={run}/>
         </div>
     );
 }
 
-function describeRun(data, run, analysis) {
-    const dataset = data.dataset ?? {};
+function describeRun(data, analysis) {
     const setup = data.setup ?? {};
-    const size = dataset.triples ? ` (${formatTriples(dataset.triples)})` : '';
-    const delay = run.delay ? `${run.delay} ms delay` : 'no delay';
     const warmup = setup.warmupRounds ?? 0;
     const executions = setup.replication ? `, each executed ${setup.replication} times after ${warmup} warm-up round${warmup === 1 ? '' : 's'}` : '';
-    const parts = [ `${data.experiment}${dataset.sample ? ' (CI sample)' : ''}, ${dataset.sources} ${run.sourcesLabel} sources${size}, ${delay}: ${analysis.queries.length} queries${executions}.` ];
+    const parts = [ `${analysis.queries.length} queries${executions}.` ];
     if (analysis.common.length < analysis.queries.length) {
         parts.push(`Means and totals cover the ${analysis.common.length} queries that every engine answered.`);
     }
     return parts.join(' ');
-}
-
-function SetupNote({ data, run }) {
-    const setup = data.setup ?? {};
-    const version = image => image?.replace(/@sha256:\w+$/u, '').replace(/^.*:/u, '');
-    const sources = { oxigraph: setup.oxigraphImage && `Oxigraph ${version(setup.oxigraphImage)}`, qlever: setup.qlever && `QLever ${setup.qlever}` }[run.sources];
-    const parts = [
-        setup.comunicaImage && `Comunica from ${setup.comunicaImage.replace(/@sha256:\w+$/u, '')}`,
-        setup.rdf4j && `FedX of RDF4J ${setup.rdf4j}`,
-        sources && `${sources} as sources`,
-        setup.cpus && `${setup.cpus} CPU core${setup.cpus === 1 ? '' : 's'} per container`,
-        setup.queryTimeout && `a timeout of ${setup.queryTimeout} s per query`,
-    ].filter(Boolean);
-    if (parts.length === 0) {
-        return null;
-    }
-    const last = parts.length > 1 ? `, and ${parts.pop()}` : '';
-    return <p className="perf-muted perf-footnote">{`${parts.join(', ')}${last}.`}</p>;
 }
 
 function EngineTable({ analysis, metric, selected, select, style }) {
