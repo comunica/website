@@ -10,15 +10,18 @@ That is why we keep a close eye to it through continuous performance tracking an
 
 To keep track of the evolution of Comunica's performance,
 we enable continuous performance tracking into our continuous integration.
-For various benchmarks, we can observe the evolution of execution times across our commit history.
+For various benchmarks, we can observe the evolution of execution times across our commit history,
+together with the number of HTTP requests, the time to load datasets in memory, and the sizes of the browser bundles.
 This allows us to easily identify which changes have a positive or negative impact on performance.
 
 For considering the performance for different aspects, we have included the following benchmarks:
 
 - WatDiv (in-memory)
 - WatDiv (TPF)
-- Berlin SPARQL Benchmark (in-memory)
+- Berlin SPARQL Benchmark (in-memory), with 1 000 and with 10 000 products
 - Berlin SPARQL Benchmark (TPF)
+- LDBC Social Network Benchmark, Interactive and Business Intelligence workloads (in-memory)
+- LargeRDFBench (federated): a sample of its 9 datasets, each in its own SPARQL endpoint, with source selection through COUNT queries, ASK queries, or VoID descriptions
 - Custom web queries: manually crafted queries to test for specific edge cases over the live Web
 
 This allows us to inspect performance as follows:
@@ -30,6 +33,46 @@ This allows us to inspect performance as follows:
 _Fluctuations in the graph are mainly caused by confounding variables in the GitHub Actions environment, such as running on different hardware and runner versions._
 
 These results can be inspected in [more close detail](https://github.com/comunica/comunica-performance-results) together with execution times per query separately.
+
+## Federated performance
+
+A primary goal of Comunica is to query over decentralized Knowledge Graphs,
+which includes SPARQL federated query execution, e.g. over SPARQL endpoints.
+To see how it performs in such cases,
+we run the [LargeRDFBench benchmark](https://github.com/dice-group/LargeRDFBench), which consists of 9 datasets, each exposed as a SPARQL endpoint.
+We compare different variants of Comunica to the [federation engine of RDF4J](https://rdf4j.org/documentation/programming/federation/) (FedX).
+
+For Comunica, we compare the following configurations:
+
+- **COUNT + VoID**: (Comunica's default configuration) takes cardinalities from [VoID descriptions](https://www.w3.org/TR/void/) of the sources,
+  and only sends COUNT queries to the sources when the cardinalities can't be derived from VoID.
+- **COUNT**: the same default configuration over sources without VoID descriptions.
+- **ASK + VoID**: instead of COUNT queries, ASK queries are sent for source pruning.
+- **ASK**: the same as above, but without VoID in sources.
+
+Our experiment compares both [QLever](https://github.com/ad-freiburg/qlever/) and [Oxigraph](https://github.com/oxigraph/oxigraph) as endpoints for the federation members.
+To simulate a realistic "public Web" environment, the experiment is repeated for different round trip delays: 100ms (transatlantic), 50ms (continental), 20ms (regional), 0ms (local).
+
+<federated-performance>
+</federated-performance>
+
+### Setup
+
+The following federation engines were compared:
+
+- [Comunica](https://github.com/comunica/comunica/tree/master/engines/query-sparql#readme) (`@comunica/query-sparql` v5.6.0), in the four configurations above.
+- [FedX](https://rdf4j.org/documentation/programming/federation/) (RDF4J v6.1.0): A Java-based federation engine.
+
+The following engines were used as federation members, each with one of the 9 datasets of 165 million triples in total:
+
+- [QLever](https://github.com/ad-freiburg/qlever/) (v0.7.0): A C++-based engine.
+- [Oxigraph](https://github.com/oxigraph/oxigraph) (v0.5.13): A Rust-based engine, with its RocksDB-based store on disk in read-only mode.
+
+Each federation engine and each federation member runs in its own Docker container, limited to one CPU core,
+on a machine with 128 GB of memory and a 24-core 2.40 GHz CPU.
+Every query times out after 300 seconds, and is executed three times after one warm-up round.
+These experiments were last executed in December 2026,
+and are [fully reproducible](https://github.com/comunica/experiments-federated/tree/master/experiments/largerdfbench).
 
 ## Centralized performance
 

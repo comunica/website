@@ -1306,9 +1306,20 @@ main .date {
 .perf-controls {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1rem;
+    align-items: flex-end;
+    gap: 0.75rem 1.25rem;
     margin-bottom: 0.5rem;
+}
+
+.perf-control {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.perf-control-label {
+    color: #52514e;
+    font-size: 0.8rem;
 }
 
 .perf-segmented {
@@ -1532,4 +1543,15 @@ ul.perf-legend {
 
 .perf-footnote {
     font-size: 0.85rem;
+}
+
+// Federated performance results (components/FederatedPerformance.js), on top of the rules above
+table.perf-grouped {
+    thead th.perf-group {
+        text-align: center;
+        padding-bottom: 0;
+    }
+    .perf-sub {
+        color: #52514e;
+    }
 }
