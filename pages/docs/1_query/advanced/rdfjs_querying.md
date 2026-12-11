@@ -19,17 +19,21 @@ Several implementations of these `Source` and `DatasetCore` interfaces exist.
 In the example below, we make use of the [`RdfStore` from `rdf-stores`](https://github.com/rubensworks/rdf-stores.js) (which implements both interfaces),
 that offers one possible implementation when you want to [query over it with Comunica within a JavaScript application](/docs/query/getting_started/query_app/):
 ```javascript
+import { RdfStore } from 'rdf-stores';
+import { DataFactory } from 'rdf-data-factory';
+
+const DF = new DataFactory();
 const store = RdfStore.createDefault(); // Or the more efficient RdfStore.createOrdered() when you can load in bulk
-store.addQuad(
-  namedNode('http://ex.org/Pluto'),
-  namedNode('http://ex.org/type'),
-  namedNode('http://ex.org/Dog')
-);
-store.addQuad(
-  namedNode('http://ex.org/Mickey'),
-  namedNode('http://ex.org/type'),
-  namedNode('http://ex.org/Mouse')
-);
+store.addQuad(DF.quad(
+  DF.namedNode('http://ex.org/Pluto'),
+  DF.namedNode('http://ex.org/type'),
+  DF.namedNode('http://ex.org/Dog'),
+));
+store.addQuad(DF.quad(
+  DF.namedNode('http://ex.org/Mickey'),
+  DF.namedNode('http://ex.org/type'),
+  DF.namedNode('http://ex.org/Mouse'),
+));
 
 const bindingsStream = await myEngine.queryBindings(`SELECT * WHERE { ?s ?p ?o }`, {
   sources: [store],

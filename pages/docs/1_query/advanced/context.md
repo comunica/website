@@ -76,7 +76,7 @@ The value of this must be an array, where the array may contain both strings or 
 * Array elements that are strings are interpreted as URLs, such as `'https://www.rubensworks.net/'` or `'https://fragments.dbpedia.org/2016-04/en'`.
 * Object array elements can be different things:
     * A record containing `type` and `value`, such as `{ type: 'sparql', value: 'https://dbpedia.org/sparql' }`.
-    * An [RDF/JS](/docs/query/advanced/rdfjs/) source object, such as [`new N3Store()`](https://github.com/rdfjs/N3.js#storing).
+    * An [RDF/JS](/docs/query/advanced/rdfjs/) source object, such as [`RdfStore.createDefault()` from `rdf-stores`](https://github.com/rubensworks/rdf-stores.js).
 
 String-based sources will lead to Comunica trying to determine their source type automatically.
 Record-based sources allows you to enforce a specific source type.
@@ -100,7 +100,7 @@ const bindingsStream = await myEngine.queryBindings(`...`, {
     'https://fragments.dbpedia.org/2015/en',
     { type: 'qpf', value: 'https://fragments.dbpedia.org/2016/en' },
     { type: 'file', value: 'https://www.rubensworks.net/' },
-    new N3Store(),
+    RdfStore.createDefault(),
     { type: 'sparql', value: 'https://dbpedia.org/sparql' },
     { type: 'sparql', value: 'https://query.wikidata.org/sparql', context: { httpTimeout: 60_000 } },
   ],
