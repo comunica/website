@@ -415,8 +415,8 @@ const PANELS = [
   {
     id: 'sources',
     tab: 'Any source',
-    title: 'Any mix of sources',
-    text: 'Combine SPARQL endpoints, Solid pods, Linked Data Fragments, RDF files, and in-memory stores in one query. Comunica detects what each source supports, and sends it as many requests as the query plan needs.',
+    title: 'Any combination of source types',
+    text: 'Combine SPARQL endpoints, Solid pods, Linked Data Fragments, RDF files, HDT files, and in-memory stores in one query. Comunica detects what each source supports, and collects data in as few requests as possible.',
     label: 'An app sends a query to Comunica in the same process. Comunica sends a different number of requests to a SPARQL endpoint, a Solid pod, a TPF interface, an RDF file, and an in-memory store, and streams results into the app as data comes back.',
     link: '/docs/query/advanced/source_types/',
     linkText: 'Supported source types',
@@ -426,7 +426,7 @@ const PANELS = [
     id: 'federation',
     tab: 'Federation',
     title: 'Federation across organizations',
-    text: 'When data is published by different organizations, Comunica skips the endpoints that cannot contribute, sends the others the subqueries that the plan needs, and joins the results as they stream in.',
+    text: 'When data is published by different organizations, Comunica splits up the query into smaller parts based on source data and capabilities, sends those query parts to relevant sources, and joins the results locally.',
     label: 'An app sends a query to Comunica in the same process. Comunica probes four SPARQL endpoints, skips one that cannot contribute, sends one or more subqueries to the other three, and streams results into the app.',
     link: '/docs/query/advanced/federation/',
     linkText: 'Federated querying',
@@ -436,7 +436,7 @@ const PANELS = [
     id: 'solid',
     tab: 'Solid',
     title: 'Personal data in Solid pods',
-    text: 'Personal data stays in each person’s pod, under their own access control. Comunica fetches the documents it needs from each pod on behalf of an authenticated user.',
+    text: 'Personal data can be stored behind access control layers. Comunica fetches data from each pod on behalf of an authenticated user.',
     label: 'An app sends a query to Comunica in the same process. Comunica fetches several documents from each of three Solid pods with authenticated access, and streams results into the app.',
     link: '/docs/query/advanced/solid/',
     linkText: 'Querying Solid pods',
@@ -446,7 +446,7 @@ const PANELS = [
     id: 'traversal',
     tab: 'Link traversal',
     title: 'Link traversal',
-    text: 'When you don’t know upfront where the data lives, Comunica follows the links in the documents it fetches, and discovers more relevant documents during query execution.',
+    text: 'When you don’t know upfront where the data is located, Comunica follows links between data sources, to discover more relevant data sources during query execution.',
     label: 'An app sends a query to Comunica in the same process. Comunica fetches one document, follows its links to discover and fetch three more, and streams results into the app.',
     link: '/research/link_traversal/',
     linkText: 'Link traversal research',
@@ -496,9 +496,9 @@ export default function DecentralizedQuerying() {
         <div className="dq-intro">
           <h2>Query decentralized data as if it were centralized</h2>
           <p>
-            Data can’t always be gathered in one place.
-            It may be owned by different parties, kept private, updated constantly, or simply too large to copy.
-            Comunica leaves the data where it is, queries it live, and streams the results into your application.
+            Data centralization is not always possible.
+            Data may be owned by different parties, kept private, updated constantly, or is too large to store in a single location.
+            Comunica enables you to leave the <strong>data at its source</strong>, <strong>query</strong> over it live, and <strong>stream the results</strong> into your app.
           </p>
           <div className="dq-tabs" role="tablist" aria-label="Decentralized querying scenarios">
             {PANELS.map(panel => (

@@ -31,19 +31,19 @@ export default function Home() {
             <a href="/performance/" className="feature">
               <span className="feature-badge"><span className="feature-glyph" style={{ '--icon': 'url(/img/performance.svg)' }} /></span>
               <h3>High-performance</h3>
-              <p>Streaming query execution that delivers results as soon as they are found, continuously benchmarked against other engines.</p>
-              <span className="feature-link">See the benchmarks &rarr;</span>
+              <p>Streaming query execution that produces results as soon as possible.</p>
+              <span className="feature-link">See our benchmarks &rarr;</span>
             </a>
             <a href="/docs/query/advanced/specifications/" className="feature">
               <span className="feature-badge"><span className="feature-glyph" style={{ '--icon': 'url(/img/spec.svg)' }} /></span>
               <h3>Spec-compliant</h3>
-              <p>Fully compliant with SPARQL 1.2 and RDF 1.2, and continuously tested against the W3C test suites.</p>
+              <p>Fully compliant with RDF / SPARQL 1.2, and continuously tested against W3C test suites.</p>
               <span className="feature-link">Supported specifications &rarr;</span>
             </a>
             <a href="/docs/query/getting_started/query_app/" className="feature">
               <span className="feature-badge"><span className="feature-glyph" style={{ '--icon': 'url(/img/web.svg)' }} /></span>
               <h3>In-process</h3>
-              <p>A JavaScript library that runs inside your application, in the browser or on Node.js. No server needed.</p>
+              <p>A JavaScript library that runs inside your app, in the browser, or on Node.js. Server optional.</p>
               <span className="feature-link">Query from an app &rarr;</span>
             </a>
             <a href="/docs/modify/" className="feature">
