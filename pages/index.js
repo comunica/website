@@ -1,19 +1,20 @@
 import Head from '../components/Head';
 import LiveDemo from '../components/LiveDemo';
 import CountUp from '../components/CountUp';
+import DecentralizedQuerying from '../components/DecentralizedQuerying';
 
 export default function Home() {
   return (
     <div className="container">
       <Head
-          title={'A knowledge graph querying framework'}
-          description={'Flexible SPARQL and GraphQL over decentralized RDF on the Web.'}
+          title={'A high-performance knowledge graph querying framework'}
+          description={'Fast and flexible SPARQL and GraphQL over decentralized RDF on the Web.'}
       />
 
-      <main id="software">
+      <main id="software" className="home">
         <div className={"intro"}>
           <img src="/img/comunica_red_no_fill.svg" alt="Comunica" className="comunica-logo" />
-          <h1 className="title">A knowledge graph querying framework</h1>
+          <h1 className="title">A high-performance knowledge graph querying framework</h1>
         </div>
 
         <p className="description">
@@ -22,26 +23,34 @@ export default function Home() {
 
         <LiveDemo />
 
+        <DecentralizedQuerying />
+
         <section className="home-section features">
           <p className="home-overline">Why Comunica</p>
-          <div className="features-grid">
+          <div className="features-grid features-grid-2">
+            <a href="/performance/" className="feature">
+              <span className="feature-badge"><span className="feature-glyph" style={{ '--icon': 'url(/img/performance.svg)' }} /></span>
+              <h3>High-performance</h3>
+              <p>Streaming query execution that delivers results as soon as they are found, continuously benchmarked against other engines.</p>
+              <span className="feature-link">See the benchmarks &rarr;</span>
+            </a>
+            <a href="/docs/query/advanced/specifications/" className="feature">
+              <span className="feature-badge"><span className="feature-glyph" style={{ '--icon': 'url(/img/spec.svg)' }} /></span>
+              <h3>Spec-compliant</h3>
+              <p>Fully compliant with SPARQL 1.2 and RDF 1.2, and continuously tested against the W3C test suites.</p>
+              <span className="feature-link">Supported specifications &rarr;</span>
+            </a>
             <a href="/docs/query/getting_started/query_app/" className="feature">
               <span className="feature-badge"><span className="feature-glyph" style={{ '--icon': 'url(/img/web.svg)' }} /></span>
-              <h3>For the Web</h3>
-              <p>Powered by Web technologies, execute queries via JavaScript on server or client.</p>
-              <span className="feature-link">Learn more &rarr;</span>
+              <h3>In-process</h3>
+              <p>A JavaScript library that runs inside your application, in the browser or on Node.js. No server needed.</p>
+              <span className="feature-link">Query from an app &rarr;</span>
             </a>
-            <a href="docs/query/advanced/federation/" className="feature">
-              <span className="feature-badge"><span className="feature-glyph" style={{ '--icon': 'url(/img/sources.svg)' }} /></span>
-              <h3>Decentralized</h3>
-              <p>Execute federated queries over multiple heterogeneous data sources across the Web.</p>
-              <span className="feature-link">Learn more &rarr;</span>
-            </a>
-            <a href="docs/modify/" className="feature">
+            <a href="/docs/modify/" className="feature">
               <span className="feature-badge"><span className="feature-glyph" style={{ '--icon': 'url(/img/modular.svg)' }} /></span>
               <h3>Modular</h3>
-              <p>A collection of modules that can be combined to achieve a certain task.</p>
-              <span className="feature-link">Learn more &rarr;</span>
+              <p>Hundreds of composable modules that you can configure or extend to fit your use case.</p>
+              <span className="feature-link">Modify Comunica &rarr;</span>
             </a>
           </div>
         </section>
@@ -79,7 +88,7 @@ export default function Home() {
         <section className="home-section">
           <p className="home-overline">Used by</p>
           <p className="home-lead">
-            Highly <a href="/performance/">performant</a>, production-ready, <a href="/docs/query/usage/">widely used a variety of commercial, governmental, and academic contexts</a>.
+            Highly <a href="/performance/">performant</a>, production-ready, and <a href="/docs/query/usage/">widely used in a variety of commercial, governmental, and academic contexts</a>.
           </p>
           <div className="stats">
             <a href="https://github.com/comunica/comunica/network/dependents" className="stat">
