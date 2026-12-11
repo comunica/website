@@ -435,11 +435,12 @@ pre {
 }
 
 .intro {
+    margin-top: 1rem;
     text-align: center;
 
-    // Scale the hero down on phones, so the live demo starts above the fold
+    // Keep the hero compact, so the live demo starts above the fold
     .comunica-logo {
-        width: clamp(9rem, 35vw, 15rem);
+        width: clamp(6.5rem, 20vw, 8rem);
     }
 
     .title {
