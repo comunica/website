@@ -165,7 +165,6 @@ function Process({ cycle, play, results }) {
   const counts = arrivals.map((_, k) => RESULT_INCREMENTS.slice(0, k + 1).reduce((sum, value) => sum + value, 0));
   const pulses = [[STREAM - RAMP, STREAM], ...results.map(time => [time - RAMP, time])];
   const badge = play('badge', windowFrames(cycle, pulses, 'transform:scale(1.06)', 'transform:scale(1)'));
-  const sending = play('sending', windowFrames(cycle, [[0, STREAM]], `fill:${RED}`, 'fill:#999'));
   return (
     <g>
       <g className="dq-process">
@@ -176,14 +175,13 @@ function Process({ cycle, play, results }) {
       <rect className="dq-node" x={APP.x} y={APP.y} width={APP.width} height={APP.height} rx="8" />
       <use className="dq-icon" href="#dq-app" x={APP.x + 8} y={APP.y + 8} width="14" height="14" />
       <text x={APP.x + 27} y={APP.y + 19}>App</text>
-      <text className="dq-query" style={sending} x={APP.x + 8} y={APP.y + 34}>SELECT …</text>
       {RESULT_ROWS.map((width, k) => k < arrivals.length ? (
         <rect
           key={k}
           className="dq-row"
           style={play(`row-${k}`, windowFrames(cycle, [[arrivals[k], hold]], 'opacity:1;transform:scaleX(1)', 'opacity:0;transform:scaleX(0.2)'))}
           x={APP.x + 8}
-          y={APP.y + 42 + k * 9}
+          y={APP.y + 30 + k * 9}
           width={width}
           height="5"
           rx="2.5"
