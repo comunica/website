@@ -1453,9 +1453,22 @@ $dq-hit-fill: #fdf3f4;
     .dq-dot {
         opacity: 0;
         fill: $color-comunica-red;
+        stroke: $color-comunica-red;
+        stroke-width: 1.25;
     }
     .dq-dot-probe {
         fill: #aaa;
+        stroke: #aaa;
+    }
+    // Requests during link traversal; the document that comes back is revealed in place.
+    .dq-seed,
+    .dq-follow {
+        fill: #fff;
+    }
+    .dq-flash {
+        opacity: 0;
+        fill: $dq-hit-fill;
+        stroke: $color-comunica-red-light;
     }
     .dq-badge,
     .dq-mark {
@@ -1497,20 +1510,7 @@ $dq-hit-fill: #fdf3f4;
     }
 }
 
-// One round trip of queries and results: 6s, or 7s when sources are probed or discovered first.
-.dq-roundtrip { animation: dq-roundtrip 6s ease-in-out infinite; }
-.dq-hit { animation: dq-hit 6s infinite; }
-.dq-check { animation: dq-check 6s infinite; }
-.dq-pulse { animation: dq-pulse 6s infinite; }
-.dq-unlock { animation: dq-unlock 6s infinite; }
-.dq-probe { animation: dq-probe 7s ease-in-out infinite; }
-.dq-federated { animation: dq-federated 7s ease-in-out infinite; }
-.dq-hit-federation { animation: dq-hit-federation 7s infinite; }
-.dq-check-federation { animation: dq-check-federation 7s infinite; }
-.dq-skip { animation: dq-skip 7s infinite; }
-.dq-diagram g.dq-pruned,
-.dq-diagram path.dq-pruned { animation: dq-prune 7s infinite; }
-.dq-pulse-federation { animation: dq-pulse-federation 7s infinite; }
+// The link traversal diagram; the other diagrams generate their keyframes from a timeline.
 .dq-seed { animation: dq-seed 7s ease-in-out infinite; }
 .dq-hit-seed { animation: dq-hit-seed 7s infinite; }
 .dq-follow { animation: dq-follow 7s ease-in-out infinite; }
@@ -1519,66 +1519,6 @@ $dq-hit-fill: #fdf3f4;
 .dq-discovered { animation: dq-discovered 7s infinite; }
 .dq-pulse-traversal { animation: dq-pulse-traversal 7s infinite; }
 
-@keyframes dq-roundtrip {
-    0% { offset-distance: 0%; opacity: 0; }
-    4% { opacity: 1; }
-    30%, 44% { offset-distance: 100%; }
-    70% { offset-distance: 0%; opacity: 1; }
-    74%, 100% { offset-distance: 0%; opacity: 0; }
-}
-@keyframes dq-hit {
-    0%, 27%, 52%, 100% { stroke: $dq-border; fill: #fff; }
-    31%, 44% { stroke: $color-comunica-red-light; fill: $dq-hit-fill; }
-}
-@keyframes dq-check {
-    0%, 30% { opacity: 0; transform: scale(0.4); }
-    35%, 90% { opacity: 1; transform: scale(1); }
-    96%, 100% { opacity: 0; transform: scale(0.4); }
-}
-@keyframes dq-pulse {
-    0%, 72%, 86%, 100% { transform: scale(1); }
-    78% { transform: scale(1.07); }
-}
-@keyframes dq-unlock {
-    0%, 28%, 96%, 100% { transform: translateY(0); }
-    32%, 90% { transform: translateY(-2.5px); }
-}
-@keyframes dq-probe {
-    0% { offset-distance: 0%; opacity: 0; }
-    2% { opacity: 1; }
-    10% { offset-distance: 100%; }
-    18% { offset-distance: 0%; opacity: 1; }
-    20%, 100% { offset-distance: 0%; opacity: 0; }
-}
-@keyframes dq-federated {
-    0%, 22% { offset-distance: 0%; opacity: 0; }
-    25% { opacity: 1; }
-    45%, 55% { offset-distance: 100%; }
-    75% { offset-distance: 0%; opacity: 1; }
-    78%, 100% { offset-distance: 0%; opacity: 0; }
-}
-@keyframes dq-hit-federation {
-    0%, 43%, 62%, 100% { stroke: $dq-border; fill: #fff; }
-    47%, 55% { stroke: $color-comunica-red-light; fill: $dq-hit-fill; }
-}
-@keyframes dq-check-federation {
-    0%, 45% { opacity: 0; transform: scale(0.4); }
-    50%, 90% { opacity: 1; transform: scale(1); }
-    96%, 100% { opacity: 0; transform: scale(0.4); }
-}
-@keyframes dq-skip {
-    0%, 15% { opacity: 0; transform: scale(0.4); }
-    20%, 90% { opacity: 1; transform: scale(1); }
-    96%, 100% { opacity: 0; transform: scale(0.4); }
-}
-@keyframes dq-prune {
-    0%, 15%, 96%, 100% { opacity: 1; }
-    20%, 91% { opacity: 0.35; }
-}
-@keyframes dq-pulse-federation {
-    0%, 75%, 88%, 100% { transform: scale(1); }
-    81% { transform: scale(1.07); }
-}
 @keyframes dq-seed {
     0% { offset-distance: 0%; opacity: 0; }
     2% { opacity: 1; }

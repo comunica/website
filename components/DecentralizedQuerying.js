@@ -10,7 +10,9 @@ const APP_RIGHT = 0.5 + APP_WIDTH;
 const GROUP_X = 322.5;
 const NODE_X = 332.5;
 const NODE_WIDTH = 177;
+const SPINE_X = 240;
 const MARK_X = NODE_X + NODE_WIDTH - 14;
+const RAMP = 0.12;
 
 // A route that bends along a vertical spine at spineX, with rounded corners.
 function route(fromX, fromY, spineX, toX, toY) {
@@ -28,6 +30,39 @@ function route(fromX, fromY, spineX, toX, toY) {
 
 function delayed(delay) {
   return delay ? { animationDelay: `${delay}s` } : undefined;
+}
+
+// A request that leaves the app at start, waits at the source, and travels back with results, in seconds.
+function trip(start, travel = 0.7, wait = 0.2) {
+  return { start, arrive: start + travel, leave: start + travel + wait, end: start + 2 * travel + wait };
+}
+
+function percent(time, cycle) {
+  return `${Math.min(100, time / cycle * 100).toFixed(2)}%`;
+}
+
+// A hollow dot carries the request, and a filled dot brings back the results.
+function tripFrames(cycle, { start, arrive, leave, end }, color) {
+  const p = time => percent(time, cycle);
+  return `0%,${p(start)}{offset-distance:0%;opacity:0;fill:#fff}${p(start + 0.05)}{opacity:1}` +
+    `${p(arrive)}{offset-distance:100%;fill:#fff}${p(leave)}{offset-distance:100%;fill:${color}}` +
+    `${p(end)}{offset-distance:0%;opacity:1;fill:${color}}${p(end + 0.08)},100%{offset-distance:0%;opacity:0;fill:${color}}`;
+}
+
+// Switches to the "on" state during the given time windows, merging windows that overlap.
+function windowFrames(cycle, windows, on, off) {
+  const p = time => percent(time, cycle);
+  const merged = [];
+  for (const [from, to] of [...windows].sort((a, b) => a[0] - b[0])) {
+    const last = merged[merged.length - 1];
+    if (last && from <= last[1] + RAMP) {
+      last[1] = Math.max(last[1], to);
+    } else {
+      merged.push([from, to]);
+    }
+  }
+  const frames = merged.map(([from, to]) => `${p(from)}{${off}}${p(from + RAMP)},${p(to)}{${on}}${p(to + RAMP)}{${off}}`);
+  return `0%{${off}}${frames.join('')}100%{${off}}`;
 }
 
 function Sprite() {
@@ -83,7 +118,7 @@ function Sprite() {
   );
 }
 
-function App({ pulse }) {
+function App({ badgeClassName = '', badgeStyle }) {
   const top = CENTER - APP_HEIGHT / 2;
   const badge = 60;
   const badgeX = APP_RIGHT - badge - 5;
@@ -92,7 +127,7 @@ function App({ pulse }) {
       <rect className="dq-node" x="0.5" y={top} width={APP_WIDTH} height={APP_HEIGHT} rx="8" />
       <use className="dq-icon" href="#dq-app" x="10" y={CENTER - 7} width="14" height="14" />
       <text x="29" y={CENTER + 4}>App</text>
-      <g className={`dq-badge ${pulse}`}>
+      <g className={`dq-badge ${badgeClassName}`} style={badgeStyle}>
         <rect x={badgeX} y={top + 5} width={badge} height={badge} rx="7" fill="url(#dq-red)" />
         <use href="#dq-logo" x={badgeX + 13} y={top + 13} width={badge - 26} height={badge - 26} />
       </g>
@@ -110,117 +145,140 @@ function Group({ x, width }) {
   );
 }
 
-function Source({ x = NODE_X, y, width = NODE_WIDTH, icon, label, hit, delay, className = '', children }) {
+function Source({ x = NODE_X, y, width = NODE_WIDTH, icon, label, hit, delay, flash, children }) {
+  const top = y - NODE_HEIGHT / 2;
   return (
-    <g className={className}>
-      <rect className={`dq-node ${hit || ''}`} style={delayed(delay)} x={x} y={y - NODE_HEIGHT / 2} width={width} height={NODE_HEIGHT} rx="6" />
+    <>
+      <rect className={`dq-node ${hit || ''}`} style={delayed(delay)} x={x} y={top} width={width} height={NODE_HEIGHT} rx="6" />
+      {flash ? <rect className="dq-flash" style={flash} x={x} y={top} width={width} height={NODE_HEIGHT} rx="6" /> : undefined}
       <use className="dq-icon" href={`#dq-${icon}`} x={x + 9} y={y - 7} width="14" height="14" />
       <text x={x + 29} y={y + 4}>{label}</text>
       {children}
-    </g>
-  );
-}
-
-function Check({ y, animation, delay }) {
-  return (
-    <g transform={`translate(${MARK_X} ${y})`}>
-      <g className={`dq-mark ${animation}`} style={delayed(delay)}>
-        <circle r="6.5" />
-        <path d="M-3 0l2 2 4-4" />
-      </g>
-    </g>
-  );
-}
-
-function Dot({ path, animation, delay, className = '' }) {
-  return <circle className={`dq-dot ${animation} ${className}`} r="3" style={{ offsetPath: `path('${path}')`, ...delayed(delay) }} />;
-}
-
-const MIX = [
-  { y: 42, icon: 'db', label: 'SPARQL endpoint', delay: 0.2 },
-  { y: 78, icon: 'pod', label: 'Solid pod', delay: 0 },
-  { y: 114, icon: 'tpf', label: 'TPF interface', delay: 0.35 },
-  { y: 150, icon: 'file', label: 'Turtle / JSON-LD', delay: 0.1 },
-  { y: 186, icon: 'memory', label: 'In-memory store', delay: 0.45 },
-];
-
-function MixDiagram() {
-  const paths = MIX.map(source => route(APP_RIGHT, CENTER, 240, NODE_X, source.y));
-  return (
-    <>
-      <Group x={GROUP_X} width={197} />
-      {paths.map(path => <path key={path} className="dq-route" d={path} />)}
-      <App pulse="dq-pulse" />
-      {MIX.map(source => (
-        <Source key={source.label} {...source} hit="dq-hit">
-          <Check y={source.y} animation="dq-check" delay={source.delay} />
-        </Source>
-      ))}
-      {paths.map((path, index) => <Dot key={path} path={path} animation="dq-roundtrip" delay={MIX[index].delay} />)}
     </>
   );
 }
 
-const FEDERATION = [
-  { y: 60, label: 'Museum · SPARQL', delay: 0.1 },
-  { y: 96, label: 'Library · SPARQL', delay: 0 },
-  { y: 132, label: 'Archive · SPARQL', delay: 0.25 },
-  { y: 168, label: 'Census · SPARQL', pruned: true },
-];
+function Dot({ path, animation, delay, className = '', style }) {
+  return <circle className={`dq-dot ${animation || ''} ${className}`} r="3" style={{ offsetPath: `path('${path}')`, ...delayed(delay), ...style }} />;
+}
 
-function FederationDiagram() {
-  const paths = FEDERATION.map(source => route(APP_RIGHT, CENTER, 240, NODE_X, source.y));
+// Each source gets as many round trips as its part of the query plan needs, on its own schedule.
+function RoundTripDiagram({ id, cycle, icon, marker = 'check', sources }) {
+  const keyframes = [];
+  const play = (name, frames) => {
+    keyframes.push(`@keyframes ${id}-${name}{${frames}}`);
+    return { animation: `${id}-${name} ${cycle}s ease-in-out infinite` };
+  };
+  const hold = cycle - 0.5;
+  const paths = sources.map(source => route(APP_RIGHT, CENTER, SPINE_X, NODE_X, source.y));
+  const probeEnd = Math.max(0, ...sources.flatMap(source => (source.probes || []).map(probe => probe.end)));
+  const shown = 'opacity:1;transform:scale(1)';
+  const hidden = 'opacity:0;transform:scale(0.4)';
+  const pruned = sources.map((source, index) => source.pruned ?
+    play(`prune-${index}`, windowFrames(cycle, [[probeEnd, hold]], 'opacity:0.35', 'opacity:1')) :
+    undefined);
+
+  const nodes = sources.map((source, index) => {
+    const flash = play(`flash-${index}`, windowFrames(cycle, source.trips.map(t => [t.arrive - RAMP / 2, t.leave]), 'opacity:1', 'opacity:0'));
+    let mark;
+    if (source.pruned) {
+      mark = (
+        <g className="dq-mark dq-mark-skip" style={play(`skip-${index}`, windowFrames(cycle, [[probeEnd, hold]], shown, hidden))}>
+          <circle r="6.5" />
+          <path d="M-2.5-2.5l5 5M2.5-2.5l-5 5" />
+        </g>
+      );
+    } else if (marker === 'lock') {
+      const open = play(`lock-${index}`, windowFrames(cycle, [[source.trips[0].arrive, hold]], 'transform:translateY(-2.5px)', 'transform:translateY(0)'));
+      mark = (
+        <g className="dq-lock">
+          <path className="dq-shackle" style={open} d="M-3-1v-2.5a3 3 0 0 1 6 0V-1" />
+          <rect x="-5" y="-1" width="10" height="7.5" rx="1.5" />
+        </g>
+      );
+    } else {
+      const done = source.trips[source.trips.length - 1].end;
+      mark = (
+        <g className="dq-mark" style={play(`check-${index}`, windowFrames(cycle, [[done, hold]], shown, hidden))}>
+          <circle r="6.5" />
+          <path d="M-3 0l2 2 4-4" />
+        </g>
+      );
+    }
+    return (
+      <g key={source.label} className={source.pruned ? 'dq-pruned' : undefined} style={pruned[index]}>
+        <Source {...source} icon={source.icon || icon} flash={source.trips.length ? flash : undefined}>
+          <g transform={`translate(${MARK_X} ${source.y})`}>{mark}</g>
+        </Source>
+      </g>
+    );
+  });
+
+  const dots = sources.flatMap((source, index) => [
+    ...(source.probes || []).map((probe, k) => (
+      <Dot key={`probe-${index}-${k}`} path={paths[index]} className="dq-dot-probe" style={play(`probe-${index}-${k}`, tripFrames(cycle, probe, '#aaa'))} />
+    )),
+    ...source.trips.map((t, k) => (
+      <Dot key={`trip-${index}-${k}`} path={paths[index]} style={play(`trip-${index}-${k}`, tripFrames(cycle, t, '#9c0510'))} />
+    )),
+  ]);
+
+  // The badge pulses whenever results come back.
+  const results = sources.flatMap(source => source.trips.map(t => [t.end - 0.02, t.end + 0.06]));
+  const badge = play('badge', windowFrames(cycle, results, 'transform:scale(1.05)', 'transform:scale(1)'));
+
   return (
     <>
+      <style dangerouslySetInnerHTML={{ __html: keyframes.join('') }} />
       <Group x={GROUP_X} width={197} />
       {paths.map((path, index) => (
-        <path key={path} className={`dq-route${FEDERATION[index].pruned ? ' dq-pruned' : ''}`} d={path} />
+        <path key={path} className={`dq-route${sources[index].pruned ? ' dq-pruned' : ''}`} d={path} style={pruned[index]} />
       ))}
-      <App pulse="dq-pulse-federation" />
-      {FEDERATION.map(source => (
-        <Source key={source.label} {...source} icon="db" hit={source.pruned ? undefined : 'dq-hit-federation'} className={source.pruned ? 'dq-pruned' : ''}>
-          {source.pruned ? (
-            <g transform={`translate(${MARK_X} ${source.y})`}>
-              <g className="dq-mark dq-mark-skip dq-skip">
-                <circle r="6.5" />
-                <path d="M-2.5-2.5l5 5M2.5-2.5l-5 5" />
-              </g>
-            </g>
-          ) : <Check y={source.y} animation="dq-check-federation" delay={source.delay} />}
-        </Source>
-      ))}
-      {paths.map((path, index) => <Dot key={`probe${path}`} path={path} animation="dq-probe" className="dq-dot-probe" delay={index * 0.08} />)}
-      {paths.map((path, index) => FEDERATION[index].pruned ? undefined :
-        <Dot key={path} path={path} animation="dq-federated" delay={FEDERATION[index].delay} />)}
+      <App badgeStyle={badge} />
+      {nodes}
+      {dots}
     </>
   );
 }
 
-const PODS = [
-  { y: 70, label: 'Alice’s pod', delay: 0.15 },
-  { y: 114, label: 'Bob’s pod', delay: 0 },
-  { y: 158, label: 'Carol’s pod', delay: 0.3 },
-];
+// A file is downloaded once, while other sources may need several requests, possibly in parallel.
+const SOURCES = {
+  id: 'dq-sources',
+  cycle: 8.5,
+  sources: [
+    { y: 42, icon: 'db', label: 'SPARQL endpoint', trips: [trip(0.2), trip(2.2)] },
+    { y: 78, icon: 'pod', label: 'Solid pod', trips: [trip(0, 0.6), trip(1.8, 0.6), trip(3.6, 0.6)] },
+    { y: 114, icon: 'tpf', label: 'TPF interface', trips: [trip(0.35, 0.45, 0.1), trip(0.85, 0.45, 0.1), trip(1.9, 0.45, 0.1), trip(2.4, 0.45, 0.1)] },
+    { y: 150, icon: 'file', label: 'Turtle / JSON-LD', trips: [trip(0.1, 0.7, 0.6)] },
+    { y: 186, icon: 'memory', label: 'In-memory store', trips: [trip(0.5, 0.3, 0.05), trip(1.5, 0.3, 0.05), trip(3, 0.3, 0.05), trip(4.2, 0.3, 0.05)] },
+  ],
+};
 
-function SolidDiagram() {
-  const paths = PODS.map(pod => route(APP_RIGHT, CENTER, 240, NODE_X, pod.y));
-  return (
-    <>
-      <Group x={GROUP_X} width={197} />
-      {paths.map(path => <path key={path} className="dq-route" d={path} />)}
-      <App pulse="dq-pulse" />
-      {PODS.map(pod => (
-        <Source key={pod.label} {...pod} icon="pod" hit="dq-hit">
-          <g className="dq-lock" transform={`translate(${MARK_X} ${pod.y})`}>
-            <path className="dq-shackle dq-unlock" style={delayed(pod.delay)} d="M-3-1v-2.5a3 3 0 0 1 6 0V-1" />
-            <rect x="-5" y="-1" width="10" height="7.5" rx="1.5" />
-          </g>
-        </Source>
-      ))}
-      {paths.map((path, index) => <Dot key={path} path={path} animation="dq-roundtrip" delay={PODS[index].delay} />)}
-    </>
-  );
-}
+// Source selection probes every endpoint first, then the remaining ones get the subqueries the plan needs.
+const probes = index => [trip(index * 0.08, 0.4, 0.05), trip(0.3 + index * 0.08, 0.4, 0.05)];
+const FEDERATION = {
+  id: 'dq-federation',
+  cycle: 9,
+  icon: 'db',
+  sources: [
+    { y: 60, label: 'Museum · SPARQL', probes: probes(0), trips: [trip(1.6, 0.7, 0.25)] },
+    { y: 96, label: 'Library · SPARQL', probes: probes(1), trips: [trip(1.7, 0.7, 0.25), trip(3.4, 0.7, 0.25), trip(5.1, 0.7, 0.25)] },
+    { y: 132, label: 'Archive · SPARQL', probes: probes(2), trips: [trip(1.8, 0.7, 0.25), trip(3.6, 0.7, 0.25)] },
+    { y: 168, label: 'Census · SPARQL', probes: probes(3), trips: [], pruned: true },
+  ],
+};
+
+const SOLID = {
+  id: 'dq-solid',
+  cycle: 8,
+  icon: 'pod',
+  marker: 'lock',
+  sources: [
+    { y: 70, label: 'Alice’s pod', trips: [trip(0.15), trip(1.95)] },
+    { y: 114, label: 'Bob’s pod', trips: [trip(0), trip(1.8), trip(3.6)] },
+    { y: 158, label: 'Carol’s pod', trips: [trip(0.3), trip(2.6)] },
+  ],
+};
 
 const SEED = { x: 182.5, width: 136, label: 'alice/profile' };
 const LINKED = [
@@ -239,7 +297,7 @@ function TraversalDiagram() {
       <Group x={170.5} width={349} />
       <path className="dq-route" d={seedPath} />
       {paths.map(path => <path key={path} className="dq-route" d={path} />)}
-      <App pulse="dq-pulse-traversal" />
+      <App badgeClassName="dq-pulse-traversal" />
       <Source x={SEED.x} y={CENTER} width={SEED.width} icon="doc" label={SEED.label} hit="dq-hit-seed" />
       {LINKED.map(document => (
         <g key={document.label}>
@@ -262,31 +320,31 @@ const PANELS = [
     id: 'sources',
     tab: 'Any source',
     title: 'Any mix of sources',
-    text: 'Combine SPARQL endpoints, Solid pods, Linked Data Fragments, RDF files in any serialization, and in-memory stores in a single query. Comunica detects the type of each source automatically.',
-    label: 'An app with Comunica inside queries a SPARQL endpoint, a Solid pod, a TPF interface, an RDF file, and an in-memory store as one knowledge graph.',
+    text: 'Combine SPARQL endpoints, Solid pods, Linked Data Fragments, RDF files, and in-memory stores in one query. Comunica detects what each source supports, and sends it as many requests as the query plan needs.',
+    label: 'An app with Comunica inside queries a SPARQL endpoint, a Solid pod, a TPF interface, an RDF file, and an in-memory store as one knowledge graph, sending each source a different number of requests.',
     link: '/docs/query/advanced/source_types/',
     linkText: 'Supported source types',
-    Diagram: MixDiagram,
+    Diagram: () => <RoundTripDiagram {...SOURCES} />,
   },
   {
     id: 'federation',
     tab: 'Federation',
     title: 'Federation across organizations',
-    text: 'When data is published by different organizations, Comunica splits your query over their endpoints, skips the sources that cannot contribute, and joins the results as they stream in.',
-    label: 'An app with Comunica inside probes four SPARQL endpoints, skips one that cannot contribute, and queries the other three.',
+    text: 'When data is published by different organizations, Comunica skips the endpoints that cannot contribute, sends the others the subqueries that the plan needs, and joins the results as they stream in.',
+    label: 'An app with Comunica inside probes four SPARQL endpoints, skips one that cannot contribute, and sends one or more subqueries to each of the other three.',
     link: '/docs/query/advanced/federation/',
     linkText: 'Federated querying',
-    Diagram: FederationDiagram,
+    Diagram: () => <RoundTripDiagram {...FEDERATION} />,
   },
   {
     id: 'solid',
     tab: 'Solid',
     title: 'Personal data in Solid pods',
-    text: 'Personal data stays in each person’s pod, under their own access control. Comunica queries across pods on behalf of an authenticated user.',
-    label: 'An app with Comunica inside queries three Solid pods with authenticated access.',
+    text: 'Personal data stays in each person’s pod, under their own access control. Comunica fetches the documents it needs from each pod on behalf of an authenticated user.',
+    label: 'An app with Comunica inside fetches several documents from each of three Solid pods with authenticated access.',
     link: '/docs/query/advanced/solid/',
     linkText: 'Querying Solid pods',
-    Diagram: SolidDiagram,
+    Diagram: () => <RoundTripDiagram {...SOLID} />,
   },
   {
     id: 'traversal',
