@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 const CENTER = 114;
 const NODE_HEIGHT = 28;
@@ -454,8 +454,40 @@ const PANELS = [
   },
 ];
 
+// Plays the diagrams from their start once the card is mostly in view, and again after it was scrolled away.
+// Without JavaScript, they simply play.
+function useStartInView(threshold = 0.5) {
+  const ref = useRef(undefined);
+  const [run, setRun] = useState(0);
+  const [playing, setPlaying] = useState(true);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || !('IntersectionObserver' in window)) {
+      return undefined;
+    }
+    setPlaying(false);
+    let away = true;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (away && entry.intersectionRatio >= threshold) {
+        away = false;
+        setRun(count => count + 1);
+        setPlaying(true);
+      } else if (!entry.isIntersecting) {
+        away = true;
+        setPlaying(false);
+      }
+    }, { threshold: [0, threshold] });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [threshold]);
+
+  return [ref, run, playing];
+}
+
 export default function DecentralizedQuerying() {
   const [active, setActive] = useState(PANELS[0].id);
+  const [card, run, playing] = useStartInView();
 
   return (
     <section className="dq">
@@ -483,7 +515,7 @@ export default function DecentralizedQuerying() {
             ))}
           </div>
         </div>
-        <div className="dq-card">
+        <div className={`dq-card${playing ? '' : ' dq-paused'}`} ref={card}>
           {PANELS.map(panel => (
             <div
               key={panel.id}
@@ -494,7 +526,7 @@ export default function DecentralizedQuerying() {
             >
               <h3>{panel.title}</h3>
               <p>{panel.text}</p>
-              <svg className="dq-diagram" viewBox="0 0 520 216" role="img" aria-label={panel.label}>
+              <svg key={run} className="dq-diagram" viewBox="0 0 520 216" role="img" aria-label={panel.label}>
                 <Diagram {...panel.config} />
               </svg>
               <a href={panel.link} className="dq-link">{panel.linkText} &rarr;</a>

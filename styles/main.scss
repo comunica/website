@@ -1537,6 +1537,11 @@ $dq-hit-fill: #fdf3f4;
     }
 }
 
+// Until the card scrolls into view, the diagrams wait at the start of their cycle.
+.dq-paused .dq-diagram * {
+    animation-play-state: paused !important;
+}
+
 // Without motion, the diagrams show their end state.
 @media (prefers-reduced-motion: reduce) {
     .dq-diagram * {
