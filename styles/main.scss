@@ -225,7 +225,6 @@ a:active {
 .title {
     margin: 0;
     line-height: 1.15;
-    font-size: 4rem;
 }
 
 .title,
@@ -235,7 +234,8 @@ a:active {
 
 .description {
     line-height: 1.5;
-    font-size: 1.5rem;
+    font-size: clamp(1.125rem, calc(0.875rem + 1vw), 1.5rem);
+    text-wrap: balance;
 }
 
 code {
@@ -437,12 +437,13 @@ pre {
 .intro {
     text-align: center;
 
+    // Scale the hero down on phones, so the live demo starts above the fold
     .comunica-logo {
-        width: 15rem;
+        width: clamp(9rem, 35vw, 15rem);
     }
 
     .title {
-        font-size: 3rem;
+        font-size: clamp(1.75rem, calc(1.25rem + 2.75vw), 3rem);
         text-wrap: balance;
     }
 }
