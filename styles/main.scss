@@ -443,6 +443,7 @@ pre {
 
     .title {
         font-size: 3rem;
+        text-wrap: balance;
     }
 }
 
@@ -1104,6 +1105,10 @@ main .date {
     gap: 1rem;
 }
 
+.features-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .feature {
     @extend %home-card;
     padding: 1.5rem;
@@ -1279,12 +1284,321 @@ main .date {
         margin-top: 1.5rem;
     }
     .features-grid,
+    .features-grid-2,
     .tiles,
     .stats {
         grid-template-columns: 1fr;
     }
     .sponsor-logos-member img {
         height: 60px;
+    }
+}
+
+// Lets the decentralized querying band below span the full width.
+.container main.home {
+    align-self: stretch;
+}
+
+// Decentralized querying band on the index page (components/DecentralizedQuerying.js)
+$dq-border: #e0e0e0;
+$dq-hit-fill: #fdf3f4;
+
+.dq {
+    align-self: stretch;
+    margin: 4rem -0.5rem 0 -0.5rem;
+    padding: 4.5rem 1.5rem;
+    background: #f7f7f7;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+}
+
+.dq-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+.dq-inner {
+    display: flex;
+    align-items: center;
+    gap: 3.5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.dq-intro {
+    flex: 1;
+    min-width: 0;
+
+    h2 {
+        margin: 0 0 1rem 0;
+        font-size: 2.25rem;
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+    }
+    p {
+        max-width: 27rem;
+        margin: 0 0 1.75rem 0;
+        font-size: 1.05rem;
+        line-height: 1.6;
+        color: #444;
+    }
+}
+
+.dq-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+
+    button {
+        padding: 0.5rem 1rem;
+        font: inherit;
+        font-size: 0.95rem;
+        color: #555;
+        background: none;
+        border: 0;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
+
+        &:hover {
+            color: #111;
+            background: rgba(0, 0, 0, 0.05);
+        }
+        &.active {
+            font-weight: 600;
+            color: $color-comunica-red-dark;
+            background: rgba($color-comunica-red, 0.09);
+        }
+        &:focus-visible {
+            outline: 2px solid $color-comunica-red;
+            outline-offset: 2px;
+        }
+    }
+}
+
+.dq-card {
+    flex: 0 0 600px;
+    min-width: 0;
+    padding: 2rem;
+    background: #fff;
+    border: 1px solid #e6e6e6;
+    border-radius: 15px;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.03);
+
+    h3 {
+        margin: 0 0 0.5rem 0;
+        font-size: 1.1rem;
+    }
+    p {
+        // Three lines, so the card keeps its height across tabs.
+        min-height: 4.5em;
+        margin: 0;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        color: #444;
+    }
+}
+
+.dq-link {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: $color-comunica-red-dark;
+}
+
+.dq-diagram {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 1.5rem 0 1.25rem 0;
+    overflow: visible;
+
+    text {
+        font-family: Menlo, Monaco, Consolas, Liberation Mono, DejaVu Sans Mono, monospace;
+        font-size: 12px;
+        fill: #333;
+    }
+    .dq-process text,
+    .dq-group text {
+        font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, sans-serif;
+        font-size: 11px;
+    }
+    .dq-process rect {
+        fill: none;
+        stroke: #c9c9c9;
+        stroke-dasharray: 4 4;
+    }
+    .dq-process text {
+        fill: #888;
+    }
+    .dq-row {
+        opacity: 0;
+        fill: rgba($color-comunica-red, 0.25);
+        transform-box: fill-box;
+        transform-origin: left center;
+    }
+    .dq-count {
+        opacity: 0;
+        font-size: 10px;
+        fill: #777;
+    }
+    .dq-group rect {
+        fill: rgba($color-comunica-red, 0.025);
+        stroke: rgba($color-comunica-red, 0.35);
+        stroke-dasharray: 4 4;
+    }
+    .dq-group text {
+        fill: $color-comunica-red;
+    }
+    .dq-node {
+        fill: #fff;
+        stroke: $dq-border;
+    }
+    .dq-icon {
+        fill: none;
+        stroke: #777;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+    .dq-route {
+        fill: none;
+        stroke: #d6d6d6;
+    }
+    .dq-dot {
+        opacity: 0;
+        fill: $color-comunica-red;
+        stroke: $color-comunica-red;
+        stroke-width: 1.25;
+    }
+    .dq-dot-probe {
+        fill: #aaa;
+        stroke: #aaa;
+    }
+    .dq-dot-query {
+        fill: #fff;
+    }
+    .dq-flash {
+        opacity: 0;
+        fill: $dq-hit-fill;
+        stroke: $color-comunica-red-light;
+    }
+    .dq-badge,
+    .dq-mark {
+        transform-box: fill-box;
+        transform-origin: center;
+    }
+    .dq-mark {
+        opacity: 0;
+
+        circle {
+            fill: $color-comunica-red;
+        }
+        path {
+            fill: none;
+            stroke: #fff;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+    }
+    .dq-mark-skip circle {
+        fill: #b5b5b5;
+    }
+    .dq-lock {
+        rect {
+            fill: #888;
+        }
+        .dq-shackle {
+            fill: none;
+            stroke: #888;
+            stroke-width: 1.5;
+        }
+    }
+    .dq-placeholder {
+        rect {
+            fill: #fafafa;
+            stroke: #c4c4c4;
+            stroke-dasharray: 3 3;
+        }
+        text {
+            fill: #aaa;
+        }
+    }
+    .dq-discovered,
+    .dq-edge {
+        opacity: 0;
+    }
+    .dq-edge {
+        fill: none;
+        stroke: #d46b74;
+        stroke-dasharray: 3 2;
+    }
+}
+
+// Until the card scrolls into view, the diagrams wait at the start of their cycle.
+.dq-paused .dq-diagram * {
+    animation-play-state: paused !important;
+}
+
+// Without motion, the diagrams show their end state.
+@media (prefers-reduced-motion: reduce) {
+    .dq-diagram * {
+        animation: none !important;
+    }
+    .dq-diagram {
+        .dq-dot {
+            display: none;
+        }
+        .dq-mark,
+        .dq-row,
+        .dq-count-final,
+        .dq-discovered,
+        .dq-edge {
+            opacity: 1;
+        }
+        .dq-placeholder {
+            opacity: 0;
+        }
+        g.dq-pruned,
+        path.dq-pruned {
+            opacity: 0.35;
+        }
+    }
+}
+
+@media (max-width: 1150px) {
+    .dq-card {
+        flex-basis: 520px;
+    }
+}
+
+@media (max-width: 1020px) {
+    .dq {
+        margin-top: 3rem;
+        padding: 3rem 1rem;
+    }
+    .dq-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2rem;
+    }
+    .dq-intro {
+        h2 {
+            font-size: 1.85rem;
+        }
+        p {
+            max-width: none;
+        }
+    }
+    .dq-card {
+        flex-basis: auto;
+        padding: 1.25rem;
+    }
+    .dq-tabs button {
+        padding: 0.4rem 0.75rem;
+        font-size: 0.9rem;
     }
 }
 
