@@ -1419,13 +1419,29 @@ $dq-hit-fill: #fdf3f4;
         font-size: 12px;
         fill: #333;
     }
-    .dq-caption,
+    .dq-process text,
     .dq-group text {
         font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, sans-serif;
         font-size: 11px;
     }
-    .dq-caption {
+    .dq-process rect {
+        fill: none;
+        stroke: #c9c9c9;
+        stroke-dasharray: 4 4;
+    }
+    .dq-process text {
         fill: #888;
+    }
+    .dq-row {
+        opacity: 0;
+        fill: rgba($color-comunica-red, 0.25);
+        transform-box: fill-box;
+        transform-origin: left center;
+    }
+    .dq-count {
+        opacity: 0;
+        font-size: 10px;
+        fill: #777;
     }
     .dq-group rect {
         fill: rgba($color-comunica-red, 0.025);
@@ -1459,11 +1475,6 @@ $dq-hit-fill: #fdf3f4;
     .dq-dot-probe {
         fill: #aaa;
         stroke: #aaa;
-    }
-    // Requests during link traversal; the document that comes back is revealed in place.
-    .dq-seed,
-    .dq-follow {
-        fill: #fff;
     }
     .dq-flash {
         opacity: 0;
@@ -1502,58 +1513,25 @@ $dq-hit-fill: #fdf3f4;
             stroke-width: 1.5;
         }
     }
-    .dq-unknown {
-        fill: #aaa;
+    .dq-placeholder {
+        rect {
+            fill: #fafafa;
+            stroke: #c4c4c4;
+            stroke-dasharray: 3 3;
+        }
+        text {
+            fill: #aaa;
+        }
     }
-    .dq-discovered {
+    .dq-discovered,
+    .dq-edge {
         opacity: 0;
     }
-}
-
-// The link traversal diagram; the other diagrams generate their keyframes from a timeline.
-.dq-seed { animation: dq-seed 7s ease-in-out infinite; }
-.dq-hit-seed { animation: dq-hit-seed 7s infinite; }
-.dq-follow { animation: dq-follow 7s ease-in-out infinite; }
-.dq-reveal { animation: dq-reveal 7s infinite; }
-.dq-unknown { animation: dq-unknown 7s infinite; }
-.dq-discovered { animation: dq-discovered 7s infinite; }
-.dq-pulse-traversal { animation: dq-pulse-traversal 7s infinite; }
-
-@keyframes dq-seed {
-    0% { offset-distance: 0%; opacity: 0; }
-    2% { opacity: 1; }
-    14% { offset-distance: 100%; opacity: 1; }
-    17%, 100% { offset-distance: 100%; opacity: 0; }
-}
-@keyframes dq-hit-seed {
-    0%, 12%, 30%, 100% { stroke: $dq-border; fill: #fff; }
-    15%, 22% { stroke: $color-comunica-red-light; fill: $dq-hit-fill; }
-}
-@keyframes dq-follow {
-    0%, 20% { offset-distance: 0%; opacity: 0; }
-    22% { opacity: 1; }
-    36% { offset-distance: 100%; opacity: 1; }
-    39%, 100% { offset-distance: 100%; opacity: 0; }
-}
-@keyframes dq-reveal {
-    0%, 35% { stroke: #c4c4c4; stroke-dasharray: 3 3; fill: #fafafa; }
-    38%, 45% { stroke: $color-comunica-red-light; stroke-dasharray: none; fill: $dq-hit-fill; }
-    52%, 92% { stroke: $dq-border; stroke-dasharray: none; fill: #fff; }
-    97%, 100% { stroke: #c4c4c4; stroke-dasharray: 3 3; fill: #fafafa; }
-}
-@keyframes dq-unknown {
-    0%, 35% { opacity: 1; }
-    38%, 92% { opacity: 0; }
-    97%, 100% { opacity: 1; }
-}
-@keyframes dq-discovered {
-    0%, 36% { opacity: 0; }
-    40%, 92% { opacity: 1; }
-    97%, 100% { opacity: 0; }
-}
-@keyframes dq-pulse-traversal {
-    0%, 13%, 20%, 37%, 45%, 100% { transform: scale(1); }
-    16%, 41% { transform: scale(1.07); }
+    .dq-edge {
+        fill: none;
+        stroke: #d46b74;
+        stroke-dasharray: 3 2;
+    }
 }
 
 // Without motion, the diagrams show their end state.
@@ -1566,10 +1544,13 @@ $dq-hit-fill: #fdf3f4;
             display: none;
         }
         .dq-mark,
-        .dq-discovered {
+        .dq-row,
+        .dq-count-final,
+        .dq-discovered,
+        .dq-edge {
             opacity: 1;
         }
-        .dq-unknown {
+        .dq-placeholder {
             opacity: 0;
         }
         g.dq-pruned,
