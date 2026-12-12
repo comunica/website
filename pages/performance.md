@@ -53,6 +53,10 @@ For Comunica, we compare the following configurations:
 Our experiment compares both [QLever](https://github.com/ad-freiburg/qlever/) and [Oxigraph](https://github.com/oxigraph/oxigraph) as endpoints for the federation members.
 To simulate a realistic "public Web" environment, the experiment is repeated for different round trip delays: 100ms (transatlantic), 50ms (continental), 20ms (regional), 0ms (local).
 
+In summary, results show that the performance difference between COUNT- and ASK-based execution is very small,
+and is influenced by the federation members (QLever's COUNTs are typically faster than Oxigraph's COUNTs).
+Furthermore, Comunica is on average faster than FedX on mean query execution time and time to first result, and an order of magnitude faster on total benchmark time.
+
 <federated-performance>
 </federated-performance>
 
