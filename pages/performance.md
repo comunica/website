@@ -27,12 +27,12 @@ For considering the performance for different aspects, we have included the foll
 This allows us to inspect performance as follows:
 
 <div class="docs-intro-img">
-  <a href="https://comunica.github.io/comunica-performance-results/comunica/master/benchmarks-total/"><img src="/img/blog/2026-09-14-release_5_4/continuous-perf.png" alt="Continuous performance" style="width:100%" /></a>
+  <a href="https://comunica.github.io/comunica-performance-results/comunica/master/benchmarks-total/"><img src="/img/performance/continuous-perf.png" alt="Continuous performance dashboard, showing the total execution time of the WatDiv and BSBM benchmarks over the last year" style="width:100%" /></a>
 </div>
 
 _Fluctuations in the graph are mainly caused by confounding variables in the GitHub Actions environment, such as running on different hardware and runner versions._
 
-These results can be inspected in [more close detail](https://github.com/comunica/comunica-performance-results) together with execution times per query separately.
+These results can be inspected in [more close detail](https://comunica.github.io/comunica-performance-results/) together with execution times per query separately.
 
 ## Federated performance
 
