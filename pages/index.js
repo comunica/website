@@ -3,7 +3,10 @@ import LiveDemo from '../components/LiveDemo';
 import CountUp from '../components/CountUp';
 import DecentralizedQuerying from '../components/DecentralizedQuerying';
 
-export default function Home() {
+// Used when a source cannot be reached at build time.
+const FALLBACK_STATS = { dependents: 1600, downloads: 1300000, modules: 350 };
+
+export default function Home({ stats }) {
   return (
     <div className="container">
       <Head
@@ -92,15 +95,15 @@ export default function Home() {
           </p>
           <div className="stats">
             <a href="https://github.com/comunica/comunica/network/dependents" className="stat">
-              <CountUp value={1700} suffix="+" />
+              <CountUp value={stats.dependents} suffix="+" />
               <span>dependents on GitHub</span>
             </a>
             <a href="https://www.npmjs.com/package/@comunica/core" className="stat">
-              <CountUp value={900000} suffix="+" />
+              <CountUp value={stats.downloads} suffix="+" />
               <span>monthly npm downloads</span>
             </a>
             <a href="/docs/modify/advanced/buses/" className="stat">
-              <CountUp value={300} suffix="+" />
+              <CountUp value={stats.modules} suffix="+" />
               <span>core framework modules</span>
             </a>
           </div>
@@ -136,4 +139,57 @@ export default function Home() {
       </main>
     </div>
   )
+}
+
+async function fetchOk(url, options = {}) {
+  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(10000) });
+  if (!response.ok) {
+    throw new Error(`${url} responded with ${response.status}`);
+  }
+  return response;
+}
+
+// GitHub has no API for dependents, so read the count from the page the stat links to.
+async function fetchDependents() {
+  const html = await (await fetchOk('https://github.com/comunica/comunica/network/dependents')).text();
+  const match = /([\d,]+)\s+Repositories/u.exec(html.replace(/<[^>]*>/gu, ' '));
+  if (!match) {
+    throw new Error('no repository count found on the dependents page');
+  }
+  return Number(match[1].replaceAll(',', ''));
+}
+
+async function fetchDownloads() {
+  const response = await fetchOk('https://api.npmjs.org/downloads/point/last-month/@comunica/core');
+  return (await response.json()).downloads;
+}
+
+async function fetchModules() {
+  const headers = process.env.GITHUB_TOKEN ? { authorization: `bearer ${process.env.GITHUB_TOKEN}` } : {};
+  const response = await fetchOk('https://api.github.com/repos/comunica/comunica/contents/packages', { headers });
+  return (await response.json()).filter(entry => entry.type === 'dir').length;
+}
+
+// Rounds down to two significant digits, so the "+" suffix stays true.
+function roundDown(value) {
+  const unit = 10 ** Math.max(0, Math.floor(Math.log10(value)) - 1);
+  return Math.floor(value / unit) * unit;
+}
+
+export async function getStaticProps() {
+  const sources = { dependents: fetchDependents, downloads: fetchDownloads, modules: fetchModules };
+  const stats = {};
+  await Promise.all(Object.entries(sources).map(async ([ key, fetchStat ]) => {
+    try {
+      const value = await fetchStat();
+      if (!(value > 0)) {
+        throw new Error(`invalid value ${value}`);
+      }
+      stats[key] = roundDown(value);
+    } catch (error) {
+      console.warn(`Could not fetch the ${key} count, falling back to ${FALLBACK_STATS[key]}: ${error.message}`);
+      stats[key] = FALLBACK_STATS[key];
+    }
+  }));
+  return { props: { stats } };
 }
