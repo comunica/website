@@ -70,6 +70,12 @@ function componentDidMount() {
     }
     // Get the first header section that is visible
     function getActiveHeader() {
+        // The last headers may never reach the top, so select the last one once scrolled to the bottom
+        const scrolledToBottom = window.scrollY > 0 &&
+            window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+        if (scrolledToBottom) {
+            return [...headers].reverse().find(header => header.id);
+        }
         let lastHiddenHeader;
         for (const header of headers) {
             if (header.id) {
