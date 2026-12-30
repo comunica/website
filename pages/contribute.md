@@ -19,6 +19,10 @@ you are welcome to contribute by submitting a **pull request**.
 Before you open a pull request, it is considered a good practise to first
 [open an issue](https://github.com/comunica/comunica/issues) or [discuss it with the community](/ask/).
 
+AI-assisted contributions are welcome, but they must be motivated by the need of a real human.
+Contributions from AI bots that scan issue trackers and open pull requests just to increase their contribution count are not allowed.
+That is because it is easier for us maintainers to generate a pull request with AI and review it, than it is to review an AI-generated pull request by someone else.
+
 Don't know on what to get started? Have a look at issues tagged with the [`good-first-issue`](https://github.com/comunica/comunica/issues?q=is%3Aissue+is%3Aopen+label%3Agood-first-issue) label
 or the [`dev-ready`](https://github.com/comunica/comunica/issues?q=is%3Aissue+is%3Aopen+label%3Adev-ready) label.
 Issues tagged with [`good-first-issue`](https://github.com/comunica/comunica/issues?q=is%3Aissue+is%3Aopen+label%3Agood-first-issue) are issues that should be implementable by new contributors.
